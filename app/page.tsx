@@ -1,69 +1,160 @@
-import Image from "next/image";
+
+const categories = [
+  {
+    number: "01",
+    name: "Computadores",
+    description: "Portáteis e equipamentos profissionais.",
+    href: "/catalogo",
+  },
+  {
+    number: "02",
+    name: "Smartphones",
+    description: "Tecnologia e desempenho para o teu dia.",
+    href: "/smartphones",
+  },
+  {
+    number: "03",
+    name: "Acessórios",
+    description: "Tudo para complementar os teus equipamentos.",
+    href: "/acessorios",
+  },
+  {
+    number: "04",
+    name: "Soluções empresariais",
+    description: "Tecnologia para empresas que querem crescer.",
+    href: "/empresas",
+  },
+];
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
+    <div className="homepage">
+
+      {/* HERO SECTION */}
+      <section className="hero">
+        <div className="hero-content">
+          <span className="hero-label">
+            TECNOLOGIA · INOVAÇÃO · CONFIANÇA
+          </span>
+
+          <h1>
+            A tecnologia certa
+            <br />
+            para o teu <span>próximo nível.</span>
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+
+          <p>
+            Equipamentos tecnológicos e soluções digitais
+            para profissionais, empreendedores e empresas
+            em Angola.
           </p>
+
+          <div className="hero-buttons">
+            <a href="/catalogo" className="btn-primary">
+              Explorar equipamentos →
+            </a>
+
+            <a href="/empresas" className="btn-secondary">
+              Soluções para empresas
+            </a>
+          </div>
+
+          <div className="hero-benefits">
+            <span>✓ Equipamentos seleccionados</span>
+            <span>✓ Pagamento faseado</span>
+            <span>✓ Suporte técnico</span>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
+
+        <div className="hero-visual">
+          <div className="visual-glow"></div>
+
+          <div className="device-card">
+            <div className="device-screen">
+              <div className="screen-logo">L</div>
+              <div className="screen-text">
+                <span>LINUS</span>
+                <strong>TECHNOLOGY</strong>
+              </div>
+            </div>
+            <div className="device-base"></div>
+          </div>
+
+          <div className="floating-tag tag-one">
+            PERFORMANCE
+          </div>
+
+          <div className="floating-tag tag-two">
+            INNOVATION
+          </div>
+        </div>
+      </section>
+
+      {/* CATEGORIES */}
+      <section className="categories-section">
+        <div className="section-heading">
+          <div>
+            <span className="section-label">O QUE PROCURAS?</span>
+            <h2>Explora as nossas categorias</h2>
+          </div>
+
+          <a href="/catalogo" className="text-link">
+            Ver catálogo →
           </a>
         </div>
-      </main>
+
+        <div className="category-grid">
+          {categories.map((category) => (
+            <a
+              href={category.href}
+              className="category-card"
+              key={category.number}
+            >
+              <span className="category-number">
+                {category.number}
+              </span>
+
+              <div>
+                <h3>{category.name}</h3>
+                <p>{category.description}</p>
+              </div>
+
+              <span className="category-arrow">↗</span>
+            </a>
+          ))}
+        </div>
+      </section>
+
+      {/* BUSINESS CTA */}
+      <section className="business-section">
+        <div>
+          <span className="section-label">
+            LINUS PARA EMPRESAS
+          </span>
+
+          <h2>
+            A tua empresa merece
+            <br />
+            tecnologia à altura.
+          </h2>
+
+          <p>
+            Moderniza os computadores da tua equipa com
+            pagamento faseado e suporte técnico.
+          </p>
+
+          <a href="/empresas" className="btn-primary">
+            Solicitar orçamento →
+          </a>
+        </div>
+
+        <div className="business-highlight">
+          <span>TECNOLOGIA PARA NEGÓCIOS</span>
+          <strong>B2B</strong>
+          <small>Equipamentos · Suporte · Consultoria</small>
+        </div>
+      </section>
+
     </div>
   );
 }

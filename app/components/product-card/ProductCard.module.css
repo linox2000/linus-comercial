@@ -1,0 +1,120 @@
+
+.productCard {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  transition: 0.25s;
+}
+
+.productCard:hover {
+  transform: translateY(-5px);
+  border-color: #6366f1;
+}
+
+.productImage {
+  height: 220px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(circle at center, #4338ca55, transparent 65%),
+    linear-gradient(135deg, #172554, #111827);
+}
+
+.productInitials {
+  font-size: 75px;
+  font-weight: 900;
+  color: #a5b4fc;
+  opacity: 0.8;
+  letter-spacing: -5px;
+}
+
+.featuredBadge {
+  position: absolute;
+  top: 15px;
+  left: 15px;
+  background: #4338ca;
+  color: white;
+  padding: 7px 11px;
+  border-radius: 5px;
+  font-size: 11px;
+}
+
+.productInformation {
+  padding: 22px;
+}
+
+.productBrand {
+  color: #93c5fd;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.productInformation h2 {
+  font-size: 18px;
+  margin: 12px 0;
+}
+
+.productDescription {
+  min-height: 42px;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.productAvailability {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 18px 0;
+  font-size: 12px;
+  color: #c4b5fd;
+}
+
+.availabilityDot {
+  width: 7px;
+  height: 7px;
+  background: #a78bfa;
+  border-radius: 50%;
+}
+
+.productBottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-top: 1px solid var(--border);
+  padding-top: 18px;
+}
+
+.productBottom strong {
+  font-size: 14px;
+}
+
+.productButton {
+  padding: 9px 13px;
+  border: none;
+  border-radius: 6px;
+  background: linear-gradient(120deg, #2563eb, #7c3aed);
+  color: white;
+  cursor: pointer;
+  font-size: 12px;
+  text-decoration: none;
+}
+
+@media (max-width: 600px) {
+  .productImage {
+    height: 190px;
+  }
+}
+.productImageWithPhoto {
+  background: #ffffff;
+}
+
+.productPhoto {
+  object-fit: contain;
+  padding: 14px;
+}
