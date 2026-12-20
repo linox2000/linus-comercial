@@ -2,12 +2,9 @@
 
 import { useState } from "react";
 import ProductCard from "../components/product-card/ProductCard";
-import { products } from "../data/products";
+import { products, categories } from "../data/products";
 
 
-
-
-const categories = ["Todos", "Computadores", "Smartphones", "Acessórios"];
 
 export default function CatalogPage() {
   const [selectedCategory, setSelectedCategory] = useState("Todos");

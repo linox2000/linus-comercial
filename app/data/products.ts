@@ -1,5 +1,7 @@
+
 export type Product = {
   id: number;
+  slug: string;
   name: string;
   category: string;
   brand: string;
@@ -13,10 +15,12 @@ export type Product = {
 
   
 };
+
 export const products: Product[] = [
   {
     id: 1,
     name: "HP EliteBook 845 G10",
+    slug: "hp-elitebook-845-g10",
     category: "Computadores",
     brand: "HP",
     description: "Ryzen 5 Pro · 16GB RAM · 512GB SSD",
@@ -30,6 +34,7 @@ export const products: Product[] = [
   {
     id: 2,
     name: "Portáteis profissionais",
+    slug: "portateis-profissionais",
     category: "Computadores",
     brand: "Várias marcas",
     description: "Equipamentos para profissionais e empresas.",
@@ -41,6 +46,7 @@ export const products: Product[] = [
   {
     id: 3,
     name: "Smartphones de gama alta",
+    slug: "smartphones-gama-alta",
     category: "Smartphones",
     brand: "Várias marcas",
     description: "Desempenho, fotografia e produtividade.",
@@ -52,6 +58,7 @@ export const products: Product[] = [
   {
     id: 4,
     name: "Acessórios tecnológicos",
+    slug: "acessorios-tecnologicos",
     category: "Acessórios",
     brand: "Várias marcas",
     description: "Acessórios para complementar os teus equipamentos.",
@@ -60,4 +67,11 @@ export const products: Product[] = [
     featured: false,
     initials: "AC",
   },
+];
+
+export const categories = [
+  "Todos",
+  "Computadores",
+  "Smartphones",
+  "Acessórios",
 ];
