@@ -1,8 +1,9 @@
-
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { products } from "../../data/products";
+import styles from "./page.module.css";
 
 type ProductPageProps = {
   params: Promise<{
@@ -10,101 +11,95 @@ type ProductPageProps = {
   }>;
 };
 
-export default async function ProductPage({
-  params,
-}: ProductPageProps) {
+export default function ProductPage({ params }: ProductPageProps) {
+  return (
+    <Suspense
+      fallback={<main className={styles.page}>A carregar produto...</main>}
+    >
+      <ProductDetails params={params} />
+    </Suspense>
+  );
+}
+
+async function ProductDetails({ params }: ProductPageProps) {
   const { slug } = await params;
 
-  const product = products.find(
-    (item) => item.slug === slug
-  );
+  const product = products.find((item) => item.slug === slug);
 
   if (!product) {
     notFound();
   }
-
   return (
-    <main style={{ padding: "60px 5%", maxWidth: "1200px", margin: "0 auto" }}>
-      <Link href="/catalogo">
+    <main className={styles.page}>
+      <Link href="/catalogo" className={styles.backLink}>
         ← Voltar ao catálogo
       </Link>
 
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "1fr 1fr",
-          gap: "40px",
-          marginTop: "35px",
-        }}
-      >
-        <div
-          style={{
-            position: "relative",
-            minHeight: "400px",
-            background: "#ffffff",
-            borderRadius: "14px",
-            padding: "25px",
-          }}
-        >
+      <div className={styles.productDetail}>
+        <div className={styles.productImage}>
           {product.image ? (
             <Image
               src={product.image}
               alt={product.name}
               fill
               sizes="(max-width: 800px) 100vw, 50vw"
-              style={{ objectFit: "contain", padding: "20px" }}
+              className={styles.productPhoto}
             />
           ) : (
-            <div
-              style={{
-                height: "100%",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                color: "#4338ca",
-                fontSize: "70px",
-                fontWeight: "bold",
-              }}
-            >
-              {product.initials}
-            </div>
+            <div className={styles.productInitials}>{product.initials}</div>
           )}
         </div>
 
-        <section>
-          <p style={{ color: "#93c5fd" }}>{product.brand}</p>
+        <section className={styles.productInfo}>
+          <div className={styles.productMeta}>
+            <span className={styles.category}>{product.category}</span>
 
-          <h1 style={{ fontSize: "32px", margin: "15px 0" }}>
-            {product.name}
-          </h1>
+            {product.featured && (
+              <span className={styles.featured}>Produto em destaque</span>
+            )}
+          </div>
 
-          <p style={{ color: "#94a3b8", lineHeight: 1.8 }}>
-            {product.description}
-          </p>
+          <p className={styles.brand}>{product.brand}</p>
 
-          <h2 style={{ fontSize: "24px", margin: "25px 0" }}>
+          <p className={styles.reference}>Referência: {product.reference}</p>
+
+          <h1 className={styles.productName}>{product.name}</h1>
+
+          <p className={styles.description}>{product.description}</p>
+
+          <h2 className={styles.price}>
             {product.price === null
               ? "Preço sob consulta"
               : `${product.price.toLocaleString("pt-PT")} Kz`}
           </h2>
 
-          <p>{product.availability}</p>
+          <p className={styles.availability}>{product.availability}</p>
+
+          {product.specifications && product.specifications.length > 0 && (
+            <section className={styles.specifications}>
+              <h2>Especificações técnicas</h2>
+
+              <div className={styles.specificationsList}>
+                {product.specifications.map((specification) => (
+                  <div
+                    key={specification.label}
+                    className={styles.specificationRow}
+                  >
+                    <span>{specification.label}</span>
+                    <strong>{specification.value}</strong>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
 
           <a
             href={`https://wa.me/244931188804?text=${encodeURIComponent(
-              `Bom dia. Gostaria de obter informações sobre ${product.name}.`
+              `Bom dia. Gostaria de obter informações sobre ${product.name}.`,
             )}`}
             target="_blank"
             rel="noopener noreferrer"
-            style={{
-              display: "inline-block",
-              marginTop: "25px",
-              padding: "14px 22px",
-              borderRadius: "7px",
-              background: "linear-gradient(120deg, #2563eb, #7c3aed)",
-              color: "#ffffff",
-              textDecoration: "none",
-            }}
+            className={styles.contactButton}
           >
             Consultar pelo WhatsApp
           </a>
@@ -112,4 +107,6 @@ export default async function ProductPage({
       </div>
     </main>
   );
+  // Aqui fica o return com todo o JSX
+  // que já construímos para apresentar o produto.
 }

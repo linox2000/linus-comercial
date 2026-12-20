@@ -1,4 +1,3 @@
-
 export type Product = {
   id: number;
   slug: string;
@@ -12,14 +11,19 @@ export type Product = {
   initials: string;
   href?: string;
   image?: string;
+  reference: string;
 
-  
+  specifications?: {
+    label: string;
+    value: string;
+  }[];
 };
 
 export const products: Product[] = [
   {
     id: 1,
     name: "HP EliteBook 845 G10",
+    reference: "LIN-HP-001",
     slug: "hp-elitebook-845-g10",
     category: "Computadores",
     brand: "HP",
@@ -30,10 +34,33 @@ export const products: Product[] = [
     initials: "HP",
     href: "/catalogo/hp-elitebook-845-g10",
     image: "/produtos/hp-elitebook-845-g10.webp",
+    specifications: [
+      {
+        label: "Processador",
+        value: "AMD Ryzen 5 Pro 7545U",
+      },
+      {
+        label: "Memória RAM",
+        value: "16 GB",
+      },
+      {
+        label: "Armazenamento",
+        value: "512 GB SSD",
+      },
+      {
+        label: "Sistema operativo",
+        value: "Windows 11 Pro",
+      },
+      {
+        label: "Ecrã",
+        value: "14 polegadas",
+      },
+    ],
   },
   {
     id: 2,
     name: "Portáteis profissionais",
+    reference: "LIN-PC-002",
     slug: "portateis-profissionais",
     category: "Computadores",
     brand: "Várias marcas",
@@ -46,6 +73,7 @@ export const products: Product[] = [
   {
     id: 3,
     name: "Smartphones de gama alta",
+    reference: "LIN-SP-003",
     slug: "smartphones-gama-alta",
     category: "Smartphones",
     brand: "Várias marcas",
@@ -58,6 +86,7 @@ export const products: Product[] = [
   {
     id: 4,
     name: "Acessórios tecnológicos",
+    reference: "LIN-AC-004",
     slug: "acessorios-tecnologicos",
     category: "Acessórios",
     brand: "Várias marcas",
