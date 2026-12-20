@@ -1,0 +1,103 @@
+
+.page {
+  min-height: 80vh;
+  padding: 60px 24px;
+}
+
+.container {
+  max-width: 750px;
+  margin: 0 auto;
+}
+
+.backLink {
+  display: inline-block;
+  color: #60a5fa;
+  margin-bottom: 30px;
+  font-size: 14px;
+}
+
+.heading {
+  margin-bottom: 35px;
+}
+
+.heading h1 {
+  font-size: 32px;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.heading p {
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+
+.form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+  padding: 30px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.field label {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.field input {
+  width: 100%;
+  padding: 13px 14px;
+  background: var(--surface-light);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  color: var(--foreground);
+  outline: none;
+}
+
+.field input:focus {
+  border-color: var(--primary);
+}
+
+.field input::placeholder {
+  color: var(--text-muted);
+}
+
+.submitButton {
+  grid-column: 1 / -1;
+  padding: 15px;
+  margin-top: 10px;
+  background: var(--primary);
+  color: white;
+  border: none;
+  border-radius: 7px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.submitButton:hover {
+  background: #2563eb;
+}
+
+@media (max-width: 600px) {
+  .page {
+    padding: 35px 16px;
+  }
+
+  .heading h1 {
+    font-size: 26px;
+  }
+
+  .form {
+    grid-template-columns: 1fr;
+    padding: 20px;
+  }
+}

@@ -1,89 +1,99 @@
+"use client";
 
 import Link from "next/link";
 import Image from "next/image";
 import styles from "./ProductCard.module.css";
 
+import type { Product } from "@/app/data/products";
+
+import { useCart } from "@/app/context/CartContext";
+
 type ProductCardProps = {
-  name: string;
-  brand: string;
-  description: string;
-  price: number | null;
-  availability: string;
-  featured: boolean;
-  initials: string;
-  href?: string;
-  image?: string;
+  product: Product;
 };
 
 export default function ProductCard({
-  name,
-  brand,
-  description,
-  price,
-  availability,
-  featured,
-  initials,
-  href,
-  image
+  product,
 }: ProductCardProps) {
+ const { addToCart, totalItems } = useCart();
+
   const formattedPrice =
-    price === null
+    product.price === null
       ? "Preço sob consulta"
-      : `${price.toLocaleString("pt-PT")} Kz`;
+      : `${product.price.toLocaleString("pt-PT")} Kz`;
 
   const whatsappLink = `https://wa.me/244931188804?text=${encodeURIComponent(
-    `Bom dia. Gostaria de obter informações sobre ${name}.`
+    `Bom dia. Gostaria de obter informações sobre ${product.name}.`
   )}`;
 
   return (
     <article className={styles.productCard}>
-    <div
-  className={
-    image
-      ? `${styles.productImage} ${styles.productImageWithPhoto}`
-      : styles.productImage
-  }
->
-  {image ? (
-    <Image
-      src={image}
-      alt={name}
-      fill
-      sizes="(max-width: 600px) 100vw, (max-width: 900px) 50vw, 33vw"
-      className={styles.productPhoto}
-    />
-  ) : (
-    <span className={styles.productInitials}>{initials}</span>
-  )}
+      <div
+        className={
+          product.image
+            ? `${styles.productImage} ${styles.productImageWithPhoto}`
+            : styles.productImage
+        }
+      >
+        {product.image ? (
+          <Image
+            src={product.image}
+            alt={product.name}
+            fill
+            sizes="(max-width: 600px) 100vw, (max-width: 900px) 50vw, 33vw"
+            className={styles.productPhoto}
+          />
+        ) : (
+          <span className={styles.productInitials}>
+            {product.initials}
+          </span>
+        )}
 
-  {featured && (
-    <span className={styles.featuredBadge}>
-      Destaque
-    </span>
-  )}
-</div>
+        {product.featured && (
+          <span className={styles.featuredBadge}>
+            Destaque
+          </span>
+        )}
+      </div>
 
       <div className={styles.productInformation}>
-        <span className={styles.productBrand}>{brand}</span>
+        <span className={styles.productBrand}>
+          {product.brand}
+        </span>
 
-        <h2>{name}</h2>
+        <h2>{product.name}</h2>
 
         <p className={styles.productDescription}>
-          {description}
+          {product.description}
         </p>
 
         <div className={styles.productAvailability}>
           <span className={styles.availabilityDot}></span>
-          {availability}
+          {product.availability}
         </div>
 
         <div className={styles.productBottom}>
           <strong>{formattedPrice}</strong>
 
-          {href ? (
-            <Link href={href} className={styles.productButton}>
-              Ver detalhes
-            </Link>
+          {product.price !== null ? (
+            <>
+              <button
+                type="button"
+                className={styles.productButton}
+                onClick={() => addToCart(product)}
+              >
+               Adicionar ao carrinho ({totalItems})
+              </button>
+
+              {product.href && (
+                <Link
+                  href={product.href}
+                  className={styles.productButton}
+                >
+                  Ver detalhes
+                </Link>
+              )}
+            </>
           ) : (
             <a
               href={whatsappLink}

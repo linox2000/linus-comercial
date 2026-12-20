@@ -1,8 +1,13 @@
 
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
+import { useCart } from "@/app/context/CartContext";
 
 export default function Header() {
+  const { totalItems } = useCart();
+
   return (
     <header className="site-header">
       <div className="header-container">
@@ -33,7 +38,7 @@ export default function Header() {
         {/* Acções */}
         <div className="header-actions">
           <Link href="/carrinho" className="cart-link">
-            Carrinho
+            Carrinho ({totalItems})
           </Link>
         </div>
 

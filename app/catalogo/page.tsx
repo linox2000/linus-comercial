@@ -60,26 +60,14 @@ export default function CatalogPage() {
         </div>
       </section>
 
-      <section className="products-grid">
-        {filteredProducts.map((product) => (
-          <ProductCard
-            key={product.id}
-            name={product.name}
-            brand={product.brand}
-            description={product.description}
-            price={product.price}
-            availability={product.availability}
-            featured={product.featured}
-            initials={product.initials}
-            href={product.href}
-            image={product.image}
-          />
-        ))}
-
-        {filteredProducts.length === 0 && (
-          <p className="no-products">Não foram encontrados produtos.</p>
-        )}
-      </section>
+   <section className="products-grid">
+  {filteredProducts.map((product) => (
+    <ProductCard
+      key={product.id}
+      product={product}
+    />
+  ))}
+</section>
     </main>
   );
 }
