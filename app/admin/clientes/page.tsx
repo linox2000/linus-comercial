@@ -2,6 +2,7 @@
 import { createClient } from "@/lib/supabase/server";
 import styles from "./clientes.module.css";
 import adminStyles from "../admin.module.css";
+import BackToDashboard from "../BackToDashboard";
 
 export const instant = false;
 import { connection } from "next/server";
@@ -26,6 +27,7 @@ export default async function ClientesPage() {
 
   return (
     <main className={adminStyles.content}>
+        <BackToDashboard/>
       <h1>Gestão de Clientes</h1>
 
       <p className={adminStyles.subtitle}>

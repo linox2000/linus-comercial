@@ -173,3 +173,24 @@
     padding: 20px;
   }
 }
+
+.backButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 24px;
+  color: #94a3b8;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+  transition: color 0.2s ease;
+}
+
+.backButton:hover {
+  color: #3b82f6;
+}
+
+.backButton span {
+  font-size: 20px;
+  line-height: 1;
+}

@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import styles from "./encomendas.module.css";
 import adminStyles from "../admin.module.css";
 import OrderStatusSelect from "./OrderStatusSelect";
+import BackToDashboard from "../BackToDashboard";
 
 export const instant = false;
 
@@ -31,6 +32,7 @@ export default async function EncomendasPage() {
 
   return (
     <main className={adminStyles.content}>
+        <BackToDashboard />
       <h1>Gestão de Encomendas</h1>
 
       <p className={adminStyles.subtitle}>
@@ -110,6 +112,7 @@ export default async function EncomendasPage() {
           </table>
         </div>
       )}
+      
     </main>
   );
 }
