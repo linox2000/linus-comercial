@@ -1,0 +1,116 @@
+.page {
+  min-height: 80vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  background: var(--background);
+}
+
+.card {
+  width: 100%;
+  max-width: 580px;
+  padding: 48px 36px;
+  text-align: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+}
+
+.successIcon {
+  width: 76px;
+  height: 76px;
+  margin: 0 auto 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(34, 197, 94, 0.12);
+  border: 1px solid rgba(34, 197, 94, 0.35);
+  color: #22c55e;
+  font-size: 38px;
+  font-weight: 700;
+}
+
+.eyebrow {
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 3px;
+}
+
+.card h1 {
+  margin: 16px 0;
+  color: var(--foreground);
+  font-size: 32px;
+  font-weight: 800;
+}
+
+.description {
+  max-width: 430px;
+  margin: 0 auto 32px;
+  color: var(--text-muted);
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.orderInfo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 0;
+  border-top: 1px solid var(--border);
+  color: var(--text-muted);
+  text-align: left;
+}
+
+.orderInfo strong {
+  color: var(--foreground);
+  font-size: 17px;
+}
+
+.notice {
+  margin: 24px 0;
+  padding: 16px;
+  border-radius: 10px;
+  background: var(--surface-light);
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.primaryButton {
+  display: inline-block;
+  width: 100%;
+  padding: 15px 24px;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: opacity 0.2s ease;
+}
+
+.primaryButton:hover {
+  opacity: 0.88;
+}
+
+@media (max-width: 600px) {
+  .card {
+    padding: 36px 22px;
+  }
+
+  .card h1 {
+    font-size: 26px;
+  }
+
+  .orderInfo {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+}

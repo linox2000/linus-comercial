@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -19,11 +18,61 @@ type Customer = {
 export default function OrderReviewPage() {
   const router = useRouter();
 
-  const { items, totalItems, totalPrice } = useCart();
+  const { items, totalItems, totalPrice, clearCart } = useCart();
 
   const [customer, setCustomer] = useState<Customer | null>(null);
   const [isLoaded, setIsLoaded] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
 
+  async function handleConfirmOrder() {
+    if (!customer || isSubmitting) return;
+
+    setIsSubmitting(true);
+    setErrorMessage("");
+
+    try {
+      const response = await fetch("/api/orders", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          ...customer,
+          items: items.map((item) => ({
+            productId: item.product.id,
+            quantity: item.quantity,
+          })),
+        }),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          result.error || "Não foi possível registar a encomenda.",
+        );
+      }
+
+      // Guardar os dados da encomenda
+      sessionStorage.setItem("linus-order", JSON.stringify(result.order));
+
+      // Limpar os dados do cliente
+      sessionStorage.removeItem("linus-customer");
+
+      // Limpar o carrinho
+      clearCart();
+
+      // Encaminhar para a página de confirmação
+      router.push("/confirmacao-encomenda");
+    } catch (error) {
+      setErrorMessage(
+        error instanceof Error ? error.message : "Ocorreu um erro inesperado.",
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
   useEffect(() => {
     const savedCustomer = sessionStorage.getItem("linus-customer");
 
@@ -67,18 +116,16 @@ export default function OrderReviewPage() {
   return (
     <main className={styles.page}>
       <div className={styles.container}>
-
         <div className={styles.header}>
           <span className={styles.eyebrow}>ÚLTIMO PASSO</span>
           <h1>Revisão da encomenda</h1>
           <p>
-            Confirma os teus dados e os produtos seleccionados
-            antes de avançarmos.
+            Confirma os teus dados e os produtos seleccionados antes de
+            avançarmos.
           </p>
         </div>
 
         <div className={styles.content}>
-
           <section className={styles.card}>
             <div className={styles.sectionHeader}>
               <h2>Dados do cliente</h2>
@@ -159,15 +206,13 @@ export default function OrderReviewPage() {
 
             <div className={styles.summaryTotal}>
               <span>Subtotal dos produtos com preço definido</span>
-              <strong>
-                {totalPrice.toLocaleString("pt-PT")} Kz
-              </strong>
+              <strong>{totalPrice.toLocaleString("pt-PT")} Kz</strong>
             </div>
 
             <p className={styles.notice}>
               Os produtos com preço sob consulta serão confirmados
-              separadamente. O valor apresentado corresponde apenas
-              aos produtos com preço definido.
+              separadamente. O valor apresentado corresponde apenas aos produtos
+              com preço definido.
             </p>
           </section>
 
@@ -179,17 +224,21 @@ export default function OrderReviewPage() {
             <button
               type="button"
               className={styles.primaryButton}
-              disabled
-              title="A confirmação da encomenda será implementada na próxima etapa."
+              onClick={handleConfirmOrder}
+              disabled={isSubmitting}
             >
-              Confirmar encomenda
+              {isSubmitting ? "A registar encomenda..." : "Confirmar encomenda"}
             </button>
+            {errorMessage && (
+              <p role="alert" style={{ color: "#ef4444" }}>
+                {errorMessage}
+              </p>
+            )}
           </div>
 
           <p className={styles.footerNote}>
             A tua encomenda ainda não foi submetida.
           </p>
-
         </div>
       </div>
     </main>

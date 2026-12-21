@@ -24,6 +24,7 @@ type CartContextType = {
   updateQuantity: (productId: number, quantity: number) => void;
   totalItems: number;
   totalPrice: number;
+  clearCart: () => void;
 };
 
 // Cria o contexto
@@ -102,6 +103,9 @@ useEffect(() => {
       ),
     );
   }
+  function clearCart() {
+  setItems([]);
+}
 
   const totalItems = items.reduce((total, item) => total + item.quantity, 0);
 
@@ -119,6 +123,7 @@ useEffect(() => {
         updateQuantity,
         totalItems,
         totalPrice,
+        clearCart
       }}
     >
       {children}
