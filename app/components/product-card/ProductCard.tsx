@@ -4,7 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import styles from "./ProductCard.module.css";
 
-import type { Product } from "@/app/data/products";
+import type { Product } from "@/lib/products/types";
 
 import { useCart } from "@/app/context/CartContext";
 

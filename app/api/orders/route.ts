@@ -1,7 +1,7 @@
+
 import { NextResponse } from "next/server";
 import { supabaseServer } from "@/lib/supabase-server";
 import { orderSchema } from "@/lib/validations/order";
-import { products } from "@/app/data/products";
 
 export async function POST(request: Request) {
   try {
@@ -19,24 +19,49 @@ export async function POST(request: Request) {
       );
     }
 
-    const { name, phone, email, province, municipality, address, items } =
-      validation.data;
+    const {
+      name,
+      phone,
+      email,
+      province,
+      municipality,
+      address,
+      items,
+    } = validation.data;
 
     const validatedItems = [];
 
     for (const item of items) {
-      const product = products.find((product) => product.id === item.productId);
+      const { data: product, error: productError } =
+        await supabaseServer
+          .from("products")
+          .select("id, name, reference, price")
+          .eq("id", item.productId)
+          .maybeSingle();
+
+      if (productError) {
+        console.error("Erro ao consultar produto:", productError);
+
+        return NextResponse.json(
+          { error: "Não foi possível validar os produtos." },
+          { status: 500 },
+        );
+      }
 
       if (!product) {
         return NextResponse.json(
-          { error: `Produto com ID ${item.productId} não encontrado.` },
+          {
+            error: `Produto com ID ${item.productId} não encontrado.`,
+          },
           { status: 404 },
         );
       }
 
       if (product.price === null || product.price <= 0) {
         return NextResponse.json(
-          { error: `O produto ${product.name} não tem preço disponível.` },
+          {
+            error: `O produto ${product.name} não tem preço disponível.`,
+          },
           { status: 400 },
         );
       }
@@ -55,6 +80,7 @@ export async function POST(request: Request) {
       (total, item) => total + item.subtotal,
       0,
     );
+
     const { data, error } = await supabaseServer.rpc("create_order", {
       p_customer: {
         name,
@@ -84,7 +110,9 @@ export async function POST(request: Request) {
       },
       { status: 201 },
     );
-  } catch {
+  } catch (error) {
+    console.error("Erro inesperado na API de encomendas:", error);
+
     return NextResponse.json(
       { error: "Não foi possível processar o pedido." },
       { status: 500 },

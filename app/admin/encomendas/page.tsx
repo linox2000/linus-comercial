@@ -1,18 +1,10 @@
-
 import { createClient } from "@/lib/supabase/server";
 import { connection } from "next/server";
 import styles from "./encomendas.module.css";
 import adminStyles from "../admin.module.css";
+import OrderStatusSelect from "./OrderStatusSelect";
 
 export const instant = false;
-
-const statusLabels: Record<string, string> = {
-  pending: "Pendente",
-  confirmed: "Confirmada",
-  processing: "Em processamento",
-  completed: "Concluída",
-  cancelled: "Cancelada",
-};
 
 export default async function EncomendasPage() {
   await connection();
@@ -21,7 +13,8 @@ export default async function EncomendasPage() {
 
   const { data: orders, error } = await supabase
     .from("orders")
-    .select(`
+    .select(
+      `
       id,
       order_number,
       status,
@@ -32,7 +25,8 @@ export default async function EncomendasPage() {
         phone,
         email
       )
-    `)
+    `,
+    )
     .order("created_at", { ascending: false });
 
   return (
@@ -75,10 +69,7 @@ export default async function EncomendasPage() {
                   ? order.customers[0]
                   : order.customers;
 
-                const statusClass =
-                  styles[order.status as keyof typeof styles] ??
-                  styles.pending;
-
+                
                 return (
                   <tr key={order.id}>
                     <td className={styles.orderNumber}>
@@ -100,9 +91,17 @@ export default async function EncomendasPage() {
                     </td>
 
                     <td>
-                      <span className={`${styles.status} ${statusClass}`}>
-                        {statusLabels[order.status] ?? order.status}
-                      </span>
+                      <OrderStatusSelect
+                        orderId={order.id}
+                        initialStatus={
+                          order.status as
+                            | "pending"
+                            | "confirmed"
+                            | "processing"
+                            | "completed"
+                            | "cancelled"
+                        }
+                      />
                     </td>
                   </tr>
                 );

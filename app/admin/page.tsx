@@ -1,14 +1,66 @@
 
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import styles from "./admin.module.css";
 
+interface DashboardStats {
+  totalOrders: number;
+  pendingOrders: number;
+  completedOrders: number;
+  totalSales: number;
+}
+
 export default function AdminPage() {
   const router = useRouter();
   const supabase = createClient();
+
+  const [stats, setStats] = useState<DashboardStats>({
+    totalOrders: 0,
+    pendingOrders: 0,
+    completedOrders: 0,
+    totalSales: 0,
+  });
+
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    async function loadDashboard() {
+      const { data, error } = await supabase
+        .from("orders")
+        .select("status, total_amount");
+
+      if (error) {
+        setError("Não foi possível carregar os indicadores.");
+        setLoading(false);
+        return;
+      }
+
+      const orders = data ?? [];
+
+      setStats({
+        totalOrders: orders.length,
+        pendingOrders: orders.filter(
+          (order) => order.status === "pending"
+        ).length,
+        completedOrders: orders.filter(
+          (order) => order.status === "completed"
+        ).length,
+        totalSales: orders.reduce(
+          (total, order) => total + Number(order.total_amount || 0),
+          0
+        ),
+      });
+
+      setLoading(false);
+    }
+
+    loadDashboard();
+  }, []);
 
   async function handleLogout() {
     await supabase.auth.signOut();
@@ -63,8 +115,54 @@ export default function AdminPage() {
           <h2>Visão geral</h2>
 
           <p className={styles.subtitle}>
-            Aqui poderás acompanhar as operações da tua loja.
+            Acompanha os principais indicadores da tua loja.
           </p>
+
+          {error && <p className={styles.subtitle}>{error}</p>}
+
+          <div className={styles.statsGrid}>
+            <div className={styles.statCard}>
+              <p className={styles.statLabel}>Total de encomendas</p>
+              <p className={styles.statValue}>
+                {loading ? "..." : stats.totalOrders}
+              </p>
+              <p className={styles.statDescription}>
+                Todas as encomendas registadas
+              </p>
+            </div>
+
+            <div className={styles.statCard}>
+              <p className={styles.statLabel}>Encomendas pendentes</p>
+              <p className={styles.statValue}>
+                {loading ? "..." : stats.pendingOrders}
+              </p>
+              <p className={styles.statDescription}>
+                Aguardam confirmação
+              </p>
+            </div>
+
+            <div className={styles.statCard}>
+              <p className={styles.statLabel}>Encomendas concluídas</p>
+              <p className={styles.statValue}>
+                {loading ? "..." : stats.completedOrders}
+              </p>
+              <p className={styles.statDescription}>
+                Encomendas finalizadas
+              </p>
+            </div>
+
+            <div className={styles.statCard}>
+              <p className={styles.statLabel}>Volume de vendas</p>
+              <p className={styles.statValue}>
+                {loading
+                  ? "..."
+                  : `${stats.totalSales.toLocaleString("pt-PT")} Kz`}
+              </p>
+              <p className={styles.statDescription}>
+                Valor total das encomendas registadas
+              </p>
+            </div>
+          </div>
         </section>
       </main>
     </div>

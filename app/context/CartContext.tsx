@@ -8,7 +8,7 @@ import {
   ReactNode,
 } from "react";
 
-import type { Product } from "../data/products";
+import type { Product } from "@/lib/products/types";
 
 // Representa um produto dentro do carrinho
 type CartItem = {

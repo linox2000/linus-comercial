@@ -1,0 +1,56 @@
+
+.tableContainer {
+  width: 100%;
+  overflow-x: auto;
+  margin-top: 28px;
+  border: 1px solid #263449;
+  border-radius: 12px;
+  background: #111827;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.table th {
+  padding: 16px;
+  color: #94a3b8;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  background: #1b2638;
+}
+
+.table td {
+  padding: 17px 16px;
+  color: #f8fafc;
+  font-size: 14px;
+  border-top: 1px solid #263449;
+}
+
+.table tbody tr {
+  transition: background 0.2s ease;
+}
+
+.table tbody tr:hover {
+  background: #1b2638;
+}
+
+.customerName {
+  font-weight: 600;
+  color: #60a5fa !important;
+}
+
+.emptyState {
+  margin-top: 24px;
+  padding: 30px;
+  color: #94a3b8;
+  text-align: center;
+  background: #111827;
+  border: 1px solid #263449;
+  border-radius: 12px;
+}

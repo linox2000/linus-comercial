@@ -1,8 +1,10 @@
+
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import Image from "next/image";
 import Link from "next/link";
-import { products } from "../../data/products";
+import { getProductBySlug } from "@/lib/products/queries";
 import styles from "./page.module.css";
 
 type ProductPageProps = {
@@ -10,6 +12,8 @@ type ProductPageProps = {
     slug: string;
   }>;
 };
+
+export const instant = false;
 
 export default function ProductPage({ params }: ProductPageProps) {
   return (
@@ -22,13 +26,16 @@ export default function ProductPage({ params }: ProductPageProps) {
 }
 
 async function ProductDetails({ params }: ProductPageProps) {
+  await connection();
+
   const { slug } = await params;
 
-  const product = products.find((item) => item.slug === slug);
+  const product = await getProductBySlug(slug);
 
   if (!product) {
     notFound();
   }
+
   return (
     <main className={styles.page}>
       <Link href="/catalogo" className={styles.backLink}>
@@ -46,26 +53,36 @@ async function ProductDetails({ params }: ProductPageProps) {
               className={styles.productPhoto}
             />
           ) : (
-            <div className={styles.productInitials}>{product.initials}</div>
+            <div className={styles.productInitials}>
+              {product.initials}
+            </div>
           )}
         </div>
 
         <section className={styles.productInfo}>
           <div className={styles.productMeta}>
-            <span className={styles.category}>{product.category}</span>
+            <span className={styles.category}>
+              {product.category}
+            </span>
 
             {product.featured && (
-              <span className={styles.featured}>Produto em destaque</span>
+              <span className={styles.featured}>
+                Produto em destaque
+              </span>
             )}
           </div>
 
           <p className={styles.brand}>{product.brand}</p>
 
-          <p className={styles.reference}>Referência: {product.reference}</p>
+          <p className={styles.reference}>
+            Referência: {product.reference}
+          </p>
 
           <h1 className={styles.productName}>{product.name}</h1>
 
-          <p className={styles.description}>{product.description}</p>
+          <p className={styles.description}>
+            {product.description}
+          </p>
 
           <h2 className={styles.price}>
             {product.price === null
@@ -73,29 +90,32 @@ async function ProductDetails({ params }: ProductPageProps) {
               : `${product.price.toLocaleString("pt-PT")} Kz`}
           </h2>
 
-          <p className={styles.availability}>{product.availability}</p>
+          <p className={styles.availability}>
+            {product.availability}
+          </p>
 
-          {product.specifications && product.specifications.length > 0 && (
-            <section className={styles.specifications}>
-              <h2>Especificações técnicas</h2>
+          {product.specifications &&
+            product.specifications.length > 0 && (
+              <section className={styles.specifications}>
+                <h2>Especificações técnicas</h2>
 
-              <div className={styles.specificationsList}>
-                {product.specifications.map((specification) => (
-                  <div
-                    key={specification.label}
-                    className={styles.specificationRow}
-                  >
-                    <span>{specification.label}</span>
-                    <strong>{specification.value}</strong>
-                  </div>
-                ))}
-              </div>
-            </section>
-          )}
+                <div className={styles.specificationsList}>
+                  {product.specifications.map((specification) => (
+                    <div
+                      key={specification.label}
+                      className={styles.specificationRow}
+                    >
+                      <span>{specification.label}</span>
+                      <strong>{specification.value}</strong>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
 
           <a
             href={`https://wa.me/244931188804?text=${encodeURIComponent(
-              `Bom dia. Gostaria de obter informações sobre ${product.name}.`,
+              `Bom dia. Gostaria de obter informações sobre ${product.name}.`
             )}`}
             target="_blank"
             rel="noopener noreferrer"
@@ -107,6 +127,4 @@ async function ProductDetails({ params }: ProductPageProps) {
       </div>
     </main>
   );
-  // Aqui fica o return com todo o JSX
-  // que já construímos para apresentar o produto.
 }
