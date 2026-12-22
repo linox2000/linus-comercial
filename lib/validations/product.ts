@@ -11,6 +11,7 @@ export const productSchema = z.object({
   availability: z.string().trim().min(2),
   initials: z.string().trim().min(1).max(5),
   image: z.string().trim(),
+  images: z.array(z.string().url()).default([]),
   featured: z.boolean(),
   specifications: z
     .array(

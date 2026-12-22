@@ -15,6 +15,7 @@ type ProductData = {
   availability: string;
   initials: string;
   image: string | null;
+  images?: string[] | null;
   featured: boolean;
   specifications:
     | {
@@ -47,6 +48,7 @@ export default function ProductForm({ product }: ProductFormProps) {
     availability: product?.availability ?? "Sob encomenda",
     initials: product?.initials ?? "",
     image: product?.image ?? "",
+    images: product?.images ?? [],
     featured: product?.featured ?? false,
     specifications:
       product?.specifications
@@ -84,34 +86,47 @@ export default function ProductForm({ product }: ProductFormProps) {
     });
   }
 
-  async function handleImageUpload(file: File | null) {
-    if (!file) return;
+  async function handleImageUpload(files: FileList | null) {
+    if (!files || files.length === 0) return;
 
     setUploading(true);
     setError("");
 
     try {
-      const uploadData = new FormData();
-      uploadData.append("file", file);
+      const uploadedUrls: string[] = [];
 
-      const response = await fetch("/api/admin/products/upload", {
-        method: "POST",
-        body: uploadData,
-      });
+      for (const file of Array.from(files)) {
+        const uploadData = new FormData();
+        uploadData.append("file", file);
 
-      const result = await response.json();
+        const response = await fetch("/api/admin/products/upload", {
+          method: "POST",
+          body: uploadData,
+        });
 
-      if (!response.ok) {
-        throw new Error(result.error || "Não foi possível carregar a imagem.");
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(
+            result.error || `Não foi possível carregar ${file.name}.`,
+          );
+        }
+
+        uploadedUrls.push(result.imageUrl);
       }
 
-      setFormData((current) => ({
-        ...current,
-        image: result.imageUrl,
-      }));
+      setFormData((current) => {
+        const images = [...current.images, ...uploadedUrls];
+
+        return {
+          ...current,
+          images,
+          image: current.image || images[0],
+        };
+      });
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Erro ao carregar a imagem.",
+        err instanceof Error ? err.message : "Erro ao carregar as imagens.",
       );
     } finally {
       setUploading(false);
@@ -322,9 +337,11 @@ export default function ProductForm({ product }: ProductFormProps) {
                 <input
                   type="file"
                   accept="image/jpeg,image/png,image/webp"
-                  onChange={(event) =>
-                    handleImageUpload(event.target.files?.[0] ?? null)
-                  }
+                  multiple
+                  onChange={(event) => {
+                    handleImageUpload(event.target.files);
+                    event.target.value = "";
+                  }}
                   disabled={uploading}
                   className="w-full rounded-lg border border-[#263449] bg-[#080d18] p-3 text-white"
                 />
@@ -335,10 +352,67 @@ export default function ProductForm({ product }: ProductFormProps) {
                   </p>
                 )}
 
-                {formData.image && !uploading && (
-                  <p className="mt-2 break-all text-xs text-green-400">
-                    Imagem carregada com sucesso.
-                  </p>
+                {formData.images.length > 0 && (
+                  <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
+                    {formData.images.map((imageUrl, index) => (
+                      <div
+                        key={`${imageUrl}-${index}`}
+                        className="overflow-hidden rounded-lg border border-[#263449]"
+                      >
+                        <img
+                          src={imageUrl}
+                          alt={`Imagem ${index + 1} do produto`}
+                          className="h-32 w-full object-contain bg-white"
+                        />
+
+                        <div className="flex flex-col gap-2 p-2">
+                          <p className="text-center text-xs text-slate-300">
+                            {formData.image === imageUrl
+                              ? "Imagem principal"
+                              : `Imagem ${index + 1}`}
+                          </p>
+
+                          {formData.image !== imageUrl && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setFormData((current) => ({
+                                  ...current,
+                                  image: imageUrl,
+                                }))
+                              }
+                              className="w-full rounded-md bg-blue-600 px-2 py-2 text-xs font-semibold text-white hover:bg-blue-700"
+                            >
+                              Definir principal
+                            </button>
+                          )}
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setFormData((current) => {
+                                const images = current.images.filter(
+                                  (_, i) => i !== index,
+                                );
+
+                                return {
+                                  ...current,
+                                  images,
+                                  image:
+                                    current.image === imageUrl
+                                      ? (images[0] ?? "")
+                                      : current.image,
+                                };
+                              });
+                            }}
+                            className="w-full rounded-md border border-red-500 px-2 py-2 text-xs text-red-400 hover:bg-red-500/10"
+                          >
+                            Remover
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
                 )}
               </div>
             </label>

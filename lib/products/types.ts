@@ -12,6 +12,7 @@ export type Product = {
   initials: string;
   href?: string;
   image?: string;
+  images?: string[];
   reference: string;
   specifications?: {
     label: string;

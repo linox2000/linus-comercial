@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import ProductCard from "../components/product-card/ProductCard";
-import { categories, type Product } from "@/lib/products/types";
+import type { Product } from "@/lib/products/types";
+import Link from "next/link";
 
 interface CatalogClientProps {
   products: Product[];
@@ -15,19 +16,14 @@ export default function CatalogClient({
   title = "O nosso catálogo",
   description = "Descobre equipamentos tecnológicos e encontra a solução certa para as tuas necessidades.",
 }: CatalogClientProps) {
-  const [selectedCategory, setSelectedCategory] = useState("Todos");
+  
   const [search, setSearch] = useState("");
 
-  const filteredProducts = products.filter((product) => {
-    const matchesCategory =
-      selectedCategory === "Todos" || product.category === selectedCategory;
-
-    const matchesSearch = `${product.name} ${product.brand}`
-      .toLowerCase()
-      .includes(search.toLowerCase());
-
-    return matchesCategory && matchesSearch;
-  });
+ const filteredProducts = products.filter((product) =>
+  `${product.name} ${product.brand}`
+    .toLowerCase()
+    .includes(search.toLowerCase())
+);
 
   return (
     <main className="catalog-page">
@@ -49,19 +45,21 @@ export default function CatalogClient({
         />
 
         <div className="category-filters">
-          {categories.map((category) => (
-            <button
-              key={category}
-              onClick={() => setSelectedCategory(category)}
-              className={
-                selectedCategory === category
-                  ? "filter-button active"
-                  : "filter-button"
-              }
-            >
-              {category}
-            </button>
-          ))}
+          <Link href="/catalogo" className="filter-button">
+            Todos
+          </Link>
+
+          <Link href="/computadores" className="filter-button">
+            Computadores
+          </Link>
+
+          <Link href="/smartphones" className="filter-button">
+            Smartphones
+          </Link>
+
+          <Link href="/acessorios" className="filter-button">
+            Acessórios
+          </Link>
         </div>
       </section>
 
