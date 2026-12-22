@@ -12,12 +12,14 @@ export const productSchema = z.object({
   initials: z.string().trim().min(1).max(5),
   image: z.string().trim(),
   featured: z.boolean(),
-  specifications: z.array(
-    z.object({
-      label: z.string().trim().min(1),
-      value: z.string().trim().min(1),
-    })
-  ),
+  specifications: z
+    .array(
+      z.object({
+        label: z.string().trim().min(1),
+        value: z.string().trim().min(1),
+      }),
+    )
+    .default([]),
 });
 
 export type ProductInput = z.infer<typeof productSchema>;

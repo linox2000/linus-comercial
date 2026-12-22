@@ -13,17 +13,14 @@ export async function POST(request: Request) {
     } = await supabase.auth.getUser();
 
     if (!user) {
-      return NextResponse.json(
-        { error: "Não autenticado." },
-        { status: 401 }
-      );
+      return NextResponse.json({ error: "Não autenticado." }, { status: 401 });
     }
 
     // 2. Confirmar que é o administrador
     if (user.id !== process.env.SUPABASE_ADMIN_ID) {
       return NextResponse.json(
         { error: "Não tens autorização para esta operação." },
-        { status: 403 }
+        { status: 403 },
       );
     }
 
@@ -32,9 +29,17 @@ export async function POST(request: Request) {
     const validation = productSchema.safeParse(body);
 
     if (!validation.success) {
+      console.error(
+        "Erros de validação do produto:",
+        validation.error.flatten(),
+      );
+
       return NextResponse.json(
-        { error: "Os dados do produto são inválidos." },
-        { status: 400 }
+        {
+          error: "Os dados do produto são inválidos.",
+          details: validation.error.flatten().fieldErrors,
+        },
+        { status: 400 },
       );
     }
 
@@ -54,7 +59,7 @@ export async function POST(request: Request) {
       if (error.code === "23505") {
         return NextResponse.json(
           { error: "Já existe um produto com esta referência ou slug." },
-          { status: 409 }
+          { status: 409 },
         );
       }
 
@@ -62,7 +67,7 @@ export async function POST(request: Request) {
 
       return NextResponse.json(
         { error: "Não foi possível guardar o produto." },
-        { status: 500 }
+        { status: 500 },
       );
     }
 
@@ -72,14 +77,14 @@ export async function POST(request: Request) {
         message: "Produto criado com sucesso.",
         productId: data.id,
       },
-      { status: 201 }
+      { status: 201 },
     );
   } catch (error) {
     console.error("Erro na API de produtos:", error);
 
     return NextResponse.json(
       { error: "Ocorreu um erro inesperado." },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

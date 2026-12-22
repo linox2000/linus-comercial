@@ -29,7 +29,7 @@ export default function Header() {
         {/* Navegação principal */}
         <nav className="main-nav">
           <Link href="/">Início</Link>
-          <Link href="/catalogo">Computadores</Link>
+         <Link href="/computadores">Computadores</Link>
           <Link href="/smartphones">Smartphones</Link>
           <Link href="/servicos">Serviços</Link>
           <Link href="/empresas">Empresas</Link>

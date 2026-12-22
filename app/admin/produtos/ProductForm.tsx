@@ -34,6 +34,7 @@ export default function ProductForm({ product }: ProductFormProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [uploading, setUploading] = useState(false);
 
   const [formData, setFormData] = useState({
     name: product?.name ?? "",
@@ -60,13 +61,61 @@ export default function ProductForm({ product }: ProductFormProps) {
   ) {
     const { name, value, type } = event.target;
 
-    setFormData((current) => ({
-      ...current,
-      [name]:
-        type === "checkbox"
-          ? (event.target as HTMLInputElement).checked
-          : value,
-    }));
+    const newValue =
+      type === "checkbox" ? (event.target as HTMLInputElement).checked : value;
+
+    setFormData((current) => {
+      const updated = {
+        ...current,
+        [name]: newValue,
+      };
+
+      if (name === "name") {
+        updated.slug = value
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .toLowerCase()
+          .trim()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-+|-+$/g, "");
+      }
+
+      return updated;
+    });
+  }
+
+  async function handleImageUpload(file: File | null) {
+    if (!file) return;
+
+    setUploading(true);
+    setError("");
+
+    try {
+      const uploadData = new FormData();
+      uploadData.append("file", file);
+
+      const response = await fetch("/api/admin/products/upload", {
+        method: "POST",
+        body: uploadData,
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.error || "Não foi possível carregar a imagem.");
+      }
+
+      setFormData((current) => ({
+        ...current,
+        image: result.imageUrl,
+      }));
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Erro ao carregar a imagem.",
+      );
+    } finally {
+      setUploading(false);
+    }
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -179,13 +228,18 @@ export default function ProductForm({ product }: ProductFormProps) {
             <label className="mb-2 block text-sm text-slate-300">
               Categoria *
             </label>
-            <input
+            <select
               name="category"
               value={formData.category}
               onChange={handleChange}
               required
               className="w-full rounded-lg border border-[#263449] bg-[#080d18] p-3 text-white"
-            />
+            >
+              <option value="">Selecciona uma categoria</option>
+              <option value="Computadores">Computadores</option>
+              <option value="Smartphones">Smartphones</option>
+              <option value="Acessórios">Acessórios</option>
+            </select>
           </div>
 
           <div>
@@ -260,7 +314,33 @@ export default function ProductForm({ product }: ProductFormProps) {
 
           <div className="md:col-span-2">
             <label className="mb-2 block text-sm text-slate-300">
-              Caminho da imagem
+              <div className="md:col-span-2">
+                <label className="mb-2 block text-sm text-slate-300">
+                  Fotografia do produto
+                </label>
+
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={(event) =>
+                    handleImageUpload(event.target.files?.[0] ?? null)
+                  }
+                  disabled={uploading}
+                  className="w-full rounded-lg border border-[#263449] bg-[#080d18] p-3 text-white"
+                />
+
+                {uploading && (
+                  <p className="mt-2 text-sm text-blue-400">
+                    A carregar imagem...
+                  </p>
+                )}
+
+                {formData.image && !uploading && (
+                  <p className="mt-2 break-all text-xs text-green-400">
+                    Imagem carregada com sucesso.
+                  </p>
+                )}
+              </div>
             </label>
             <input
               name="image"

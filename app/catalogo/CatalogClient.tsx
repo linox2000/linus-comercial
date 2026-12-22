@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -7,18 +6,21 @@ import { categories, type Product } from "@/lib/products/types";
 
 interface CatalogClientProps {
   products: Product[];
+  title?: string;
+  description?: string;
 }
 
 export default function CatalogClient({
   products,
+  title = "O nosso catálogo",
+  description = "Descobre equipamentos tecnológicos e encontra a solução certa para as tuas necessidades.",
 }: CatalogClientProps) {
   const [selectedCategory, setSelectedCategory] = useState("Todos");
   const [search, setSearch] = useState("");
 
   const filteredProducts = products.filter((product) => {
     const matchesCategory =
-      selectedCategory === "Todos" ||
-      product.category === selectedCategory;
+      selectedCategory === "Todos" || product.category === selectedCategory;
 
     const matchesSearch = `${product.name} ${product.brand}`
       .toLowerCase()
@@ -30,16 +32,11 @@ export default function CatalogClient({
   return (
     <main className="catalog-page">
       <section className="catalog-heading">
-        <span className="section-label">
-          LOJA ONLINE LINUS-COMERCIAL
-        </span>
+        <span className="section-label">LOJA ONLINE LINUS-COMERCIAL</span>
 
-        <h1>O nosso catálogo</h1>
+        <h1>{title}</h1>
 
-        <p>
-          Descobre equipamentos tecnológicos e encontra a solução certa para as
-          tuas necessidades.
-        </p>
+        <p>{description}</p>
       </section>
 
       <section className="catalog-controls">
@@ -69,12 +66,16 @@ export default function CatalogClient({
       </section>
 
       <section className="products-grid">
-        {filteredProducts.map((product) => (
-          <ProductCard
-            key={product.id}
-            product={product}
-          />
-        ))}
+        {filteredProducts.length > 0 ? (
+          filteredProducts.map((product) => (
+            <ProductCard key={product.id} product={product} />
+          ))
+        ) : (
+          <p className="empty-products">
+            Não foram encontrados produtos. Experimenta outra pesquisa ou
+            categoria.
+          </p>
+        )}
       </section>
     </main>
   );
