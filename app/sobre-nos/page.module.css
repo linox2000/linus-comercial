@@ -1,0 +1,156 @@
+
+/* =================================
+   SOBRE NÓS — PÁGINA INSTITUCIONAL
+================================= */
+
+.aboutPage {
+  background: #0b0b11;
+  color: #f5f5f7;
+  min-height: 100vh;
+}
+
+.aboutHero {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 120px 5% 110px;
+}
+
+.aboutLabel {
+  display: inline-block;
+  color: #a685ff;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  margin-bottom: 25px;
+}
+
+.aboutHero h1 {
+  max-width: 850px;
+  font-size: clamp(38px, 6vw, 68px);
+  line-height: 1.12;
+  font-weight: 800;
+  letter-spacing: -2px;
+}
+
+.aboutHero h1 span {
+  display: block;
+  color: #a685ff;
+}
+
+.aboutHero > p {
+  max-width: 650px;
+  margin-top: 28px;
+  color: #a1a1aa;
+  font-size: 16px;
+  line-height: 1.9;
+}
+
+.aboutButton {
+  display: inline-flex;
+  margin-top: 35px;
+  padding: 14px 24px;
+  border-radius: 7px;
+  background: #8d54ff;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.aboutButton:hover {
+  background: #7f22fe;
+  transform: translateY(-2px);
+}
+
+.aboutIntro {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 90px 5%;
+  border-top: 1px solid #303040;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 70px;
+  align-items: center;
+}
+
+.aboutIntro h2 {
+  max-width: 500px;
+  font-size: clamp(28px, 4vw, 42px);
+  line-height: 1.25;
+  font-weight: 700;
+}
+
+.aboutIntro > p {
+  color: #a1a1aa;
+  font-size: 15px;
+  line-height: 2;
+}
+
+.aboutValues {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 30px 5% 110px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+}
+
+.aboutValues article {
+  padding: 35px 28px;
+  border: 1px solid #303040;
+  border-radius: 12px;
+  background: #13131b;
+  transition: border-color 0.25s ease, transform 0.25s ease;
+}
+
+.aboutValues article:hover {
+  border-color: #8d54ff;
+  transform: translateY(-5px);
+}
+
+.aboutValues article > span {
+  color: #a685ff;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.aboutValues h3 {
+  margin-top: 25px;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.aboutValues p {
+  margin-top: 15px;
+  color: #8b8b9a;
+  font-size: 13px;
+  line-height: 1.9;
+}
+
+/* Responsividade */
+
+@media (max-width: 768px) {
+  .aboutHero {
+    padding: 85px 22px 75px;
+  }
+
+  .aboutHero h1 {
+    letter-spacing: -1px;
+  }
+
+  .aboutHero > p {
+    font-size: 14px;
+  }
+
+  .aboutIntro {
+    padding: 65px 22px;
+    grid-template-columns: 1fr;
+    gap: 25px;
+  }
+
+  .aboutValues {
+    padding: 20px 22px 75px;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+}

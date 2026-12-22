@@ -33,6 +33,7 @@ export default function Header() {
           <Link href="/smartphones">Smartphones</Link>
           <Link href="/servicos">Serviços</Link>
           <Link href="/empresas">Empresas</Link>
+          <Link href="/sobre-nos">Sobre Nós</Link>
         </nav>
 
         {/* Acções */}
