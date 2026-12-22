@@ -1,10 +1,34 @@
-
 "use client";
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 
-export default function ProductForm() {
+type ProductData = {
+  id: number;
+  name: string;
+  slug: string;
+  reference: string;
+  category: string;
+  brand: string;
+  description: string;
+  price: number | null;
+  availability: string;
+  initials: string;
+  image: string | null;
+  featured: boolean;
+  specifications:
+    | {
+        label: string;
+        value: string;
+      }[]
+    | null;
+};
+
+type ProductFormProps = {
+  product?: ProductData;
+};
+
+export default function ProductForm({ product }: ProductFormProps) {
   const router = useRouter();
 
   const [isOpen, setIsOpen] = useState(false);
@@ -12,24 +36,27 @@ export default function ProductForm() {
   const [error, setError] = useState("");
 
   const [formData, setFormData] = useState({
-    name: "",
-    slug: "",
-    reference: "",
-    category: "",
-    brand: "",
-    description: "",
-    price: "",
-    availability: "Sob encomenda",
-    initials: "",
-    image: "",
-    featured: false,
-    specifications: "",
+    name: product?.name ?? "",
+    slug: product?.slug ?? "",
+    reference: product?.reference ?? "",
+    category: product?.category ?? "",
+    brand: product?.brand ?? "",
+    description: product?.description ?? "",
+    price: product?.price?.toString() ?? "",
+    availability: product?.availability ?? "Sob encomenda",
+    initials: product?.initials ?? "",
+    image: product?.image ?? "",
+    featured: product?.featured ?? false,
+    specifications:
+      product?.specifications
+        ?.map((spec) => `${spec.label}: ${spec.value}`)
+        .join("\n") ?? "",
   });
 
   function handleChange(
     event: React.ChangeEvent<
       HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
-    >
+    >,
   ) {
     const { name, value, type } = event.target;
 
@@ -60,17 +87,20 @@ export default function ProductForm() {
           };
         });
 
-      const response = await fetch("/api/admin/products", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
+      const response = await fetch(
+        product ? `/api/admin/products/${product.id}` : "/api/admin/products",
+        {
+          method: product ? "PATCH" : "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            ...formData,
+            price: formData.price === "" ? null : Number(formData.price),
+            specifications,
+          }),
         },
-        body: JSON.stringify({
-          ...formData,
-          price: formData.price === "" ? null : Number(formData.price),
-          specifications,
-        }),
-      });
+      );
 
       const result = await response.json();
 
@@ -78,28 +108,11 @@ export default function ProductForm() {
         throw new Error(result.error || "Não foi possível guardar o produto.");
       }
 
-      setFormData({
-        name: "",
-        slug: "",
-        reference: "",
-        category: "",
-        brand: "",
-        description: "",
-        price: "",
-        availability: "Sob encomenda",
-        initials: "",
-        image: "",
-        featured: false,
-        specifications: "",
-      });
-
       setIsOpen(false);
       router.refresh();
     } catch (err) {
       setError(
-        err instanceof Error
-          ? err.message
-          : "Ocorreu um erro inesperado."
+        err instanceof Error ? err.message : "Ocorreu um erro inesperado.",
       );
     } finally {
       setLoading(false);
@@ -107,13 +120,17 @@ export default function ProductForm() {
   }
 
   return (
-    <section className="mt-8">
+    <section className={product ? "" : "mt-8"}>
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="rounded-lg bg-blue-600 px-5 py-3 font-semibold text-white hover:bg-blue-700"
+        className="rounded-lg border border-transparent bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700"
       >
-        {isOpen ? "Fechar formulário" : "+ Novo produto"}
+        {isOpen
+          ? "Fechar formulário"
+          : product
+            ? "Editar produto"
+            : "+ Novo produto"}
       </button>
 
       {isOpen && (
@@ -143,21 +160,17 @@ export default function ProductForm() {
               value={formData.reference}
               onChange={handleChange}
               required
-              placeholder="LIN-HP-005"
               className="w-full rounded-lg border border-[#263449] bg-[#080d18] p-3 text-white"
             />
           </div>
 
           <div>
-            <label className="mb-2 block text-sm text-slate-300">
-              Slug *
-            </label>
+            <label className="mb-2 block text-sm text-slate-300">Slug *</label>
             <input
               name="slug"
               value={formData.slug}
               onChange={handleChange}
               required
-              placeholder="nome-do-produto"
               className="w-full rounded-lg border border-[#263449] bg-[#080d18] p-3 text-white"
             />
           </div>
@@ -171,15 +184,12 @@ export default function ProductForm() {
               value={formData.category}
               onChange={handleChange}
               required
-              placeholder="Computadores"
               className="w-full rounded-lg border border-[#263449] bg-[#080d18] p-3 text-white"
             />
           </div>
 
           <div>
-            <label className="mb-2 block text-sm text-slate-300">
-              Marca *
-            </label>
+            <label className="mb-2 block text-sm text-slate-300">Marca *</label>
             <input
               name="brand"
               value={formData.brand}
@@ -199,7 +209,6 @@ export default function ProductForm() {
               min="0"
               value={formData.price}
               onChange={handleChange}
-              placeholder="650000"
               className="w-full rounded-lg border border-[#263449] bg-[#080d18] p-3 text-white"
             />
           </div>
@@ -230,7 +239,6 @@ export default function ProductForm() {
               value={formData.initials}
               onChange={handleChange}
               required
-              placeholder="HP"
               maxLength={5}
               className="w-full rounded-lg border border-[#263449] bg-[#080d18] p-3 text-white"
             />
@@ -258,7 +266,6 @@ export default function ProductForm() {
               name="image"
               value={formData.image}
               onChange={handleChange}
-              placeholder="/produtos/nome-do-produto.webp"
               className="w-full rounded-lg border border-[#263449] bg-[#080d18] p-3 text-white"
             />
           </div>
@@ -272,12 +279,11 @@ export default function ProductForm() {
               value={formData.specifications}
               onChange={handleChange}
               rows={5}
-              placeholder={"Processador: AMD Ryzen 5\nMemória RAM: 16 GB\nArmazenamento: 512 GB SSD"}
+              placeholder={
+                "Processador: AMD Ryzen 5\nMemória RAM: 16 GB\nArmazenamento: 512 GB SSD"
+              }
               className="w-full rounded-lg border border-[#263449] bg-[#080d18] p-3 text-white"
             />
-            <p className="mt-2 text-xs text-slate-400">
-              Escreve uma especificação por linha, no formato: Nome: Valor.
-            </p>
           </div>
 
           <label className="flex items-center gap-3 text-sm text-slate-300 md:col-span-2">
@@ -292,9 +298,7 @@ export default function ProductForm() {
           </label>
 
           {error && (
-            <p className="text-sm text-red-400 md:col-span-2">
-              {error}
-            </p>
+            <p className="text-sm text-red-400 md:col-span-2">{error}</p>
           )}
 
           <div className="flex gap-3 md:col-span-2">
@@ -303,7 +307,11 @@ export default function ProductForm() {
               disabled={loading}
               className="rounded-lg bg-blue-600 px-5 py-3 font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
             >
-              {loading ? "A guardar..." : "Guardar produto"}
+              {loading
+                ? "A guardar..."
+                : product
+                  ? "Guardar alterações"
+                  : "Guardar produto"}
             </button>
 
             <button

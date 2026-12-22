@@ -1,10 +1,10 @@
-
 import { createClient } from "@/lib/supabase/server";
 import { connection } from "next/server";
 import styles from "./produtos.module.css";
 import adminStyles from "../admin.module.css";
 import BackToDashboard from "../BackToDashboard";
 import ProductForm from "./ProductForm";
+import DeleteProductButton from "./DeleteProductButton";
 
 export const instant = false;
 
@@ -15,7 +15,8 @@ export default async function ProdutosPage() {
 
   const { data: products, error } = await supabase
     .from("products")
- .select(`
+    .select(
+      `
   id,
   name,
   slug,
@@ -29,7 +30,8 @@ export default async function ProdutosPage() {
   image,
   featured,
   specifications
-`)
+`,
+    )
     .order("id", { ascending: true });
 
   return (
@@ -66,15 +68,14 @@ export default async function ProdutosPage() {
                 <th>Marca</th>
                 <th>Preço</th>
                 <th>Disponibilidade</th>
+                <th>Acções</th>
               </tr>
             </thead>
 
             <tbody>
               {products.map((product) => (
                 <tr key={product.id}>
-                  <td className={styles.productName}>
-                    {product.name}
-                  </td>
+                  <td className={styles.productName}>{product.name}</td>
 
                   <td>{product.reference}</td>
 
@@ -89,6 +90,17 @@ export default async function ProdutosPage() {
                   </td>
 
                   <td>{product.availability}</td>
+
+                  <td>
+                    <div className="flex items-center gap-3">
+                      <ProductForm product={product} />
+
+                      <DeleteProductButton
+                        productId={product.id}
+                        productName={product.name}
+                      />
+                    </div>
+                  </td>
                 </tr>
               ))}
             </tbody>
