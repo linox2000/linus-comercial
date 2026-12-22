@@ -15,15 +15,21 @@ export default async function ProdutosPage() {
 
   const { data: products, error } = await supabase
     .from("products")
-    .select(`
-      id,
-      name,
-      category,
-      brand,
-      price,
-      availability,
-      reference
-    `)
+ .select(`
+  id,
+  name,
+  slug,
+  category,
+  brand,
+  description,
+  price,
+  availability,
+  reference,
+  initials,
+  image,
+  featured,
+  specifications
+`)
     .order("id", { ascending: true });
 
   return (
