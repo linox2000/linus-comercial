@@ -6,6 +6,7 @@ import Link from "next/link";
 import { getProductBySlug } from "@/lib/products/queries";
 import styles from "./page.module.css";
 import ProductImageZoom from "./ProductImageZoom";
+import type { Metadata } from "next";
 
 type ProductPageProps = {
   params: Promise<{
@@ -14,6 +15,47 @@ type ProductPageProps = {
 };
 
 export const instant = false;
+
+export async function generateMetadata({
+  params,
+}: ProductPageProps): Promise<Metadata> {
+  await connection();
+  const { slug } = await params;
+
+  const product = await getProductBySlug(slug);
+
+  if (!product) {
+    return {
+      title: "Produto não encontrado | Linus-Comercial",
+    };
+  }
+
+  const category = product.category.toLowerCase();
+
+  const description = `${product.name}: ${category} da ${product.brand}, disponível na Linus-Comercial em Angola. Consulte o preço e as características.`;
+ 
+  const image = product.image || undefined;
+
+  return {
+    title: product.name,
+    description,
+    alternates: {
+      canonical: `/catalogo/${slug}`,
+    },
+    openGraph: {
+      title: product.name,
+      description,
+      type: "website",
+      images: image ? [{ url: image, alt: product.name }] : [],
+    },
+    twitter: {
+      card: image ? "summary_large_image" : "summary",
+      title: product.name,
+      description,
+      images: image ? [image] : [],
+    },
+  };
+}
 
 export default function ProductPage({ params }: ProductPageProps) {
   return (

@@ -16,12 +16,26 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://www.linus-comercial.com"),
+
   title: {
     default: "Linus-Comercial | Tecnologia e Soluções Digitais",
     template: "%s | Linus-Comercial",
   },
+
   description:
     "Equipamentos tecnológicos, computadores, smartphones e soluções informáticas para particulares e empresas em Angola.",
+
+  openGraph: {
+    siteName: "Linus-Comercial",
+    locale: "pt_AO",
+    type: "website",
+  },
+
+  robots: {
+    index: true,
+    follow: true,
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
