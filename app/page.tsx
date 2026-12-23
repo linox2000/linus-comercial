@@ -1,4 +1,7 @@
 
+import Link from "next/link";
+import styles from "./home.module.css";
+
 const categories = [
   {
     number: "01",
@@ -28,12 +31,11 @@ const categories = [
 
 export default function Home() {
   return (
-    <div className="homepage">
-
+    <div className={styles.homepage}>
       {/* HERO SECTION */}
-      <section className="hero">
-        <div className="hero-content">
-          <span className="hero-label">
+      <section className={styles.hero}>
+        <div className={styles.heroContent}>
+          <span className={styles.heroLabel}>
             TECNOLOGIA · INOVAÇÃO · CONFIANÇA
           </span>
 
@@ -49,68 +51,45 @@ export default function Home() {
             em Angola.
           </p>
 
-          <div className="hero-buttons">
-            <a href="/catalogo" className="btn-primary">
+          <div className={styles.heroButtons}>
+            <Link href="/catalogo" className={styles.primaryButton}>
               Explorar equipamentos →
-            </a>
+            </Link>
 
-            <a href="/empresas" className="btn-secondary">
+            <Link href="/empresas" className={styles.secondaryButton}>
               Soluções para empresas
-            </a>
+            </Link>
           </div>
 
-          <div className="hero-benefits">
-            <span>✓ Equipamentos seleccionados</span>
-            <span>✓ Pagamento faseado</span>
-            <span>✓ Suporte técnico</span>
-          </div>
-        </div>
-
-        <div className="hero-visual">
-          <div className="visual-glow"></div>
-
-          <div className="device-card">
-            <div className="device-screen">
-              <div className="screen-logo">L</div>
-              <div className="screen-text">
-                <span>LINUS</span>
-                <strong>TECHNOLOGY</strong>
-              </div>
-            </div>
-            <div className="device-base"></div>
-          </div>
-
-          <div className="floating-tag tag-one">
-            PERFORMANCE
-          </div>
-
-          <div className="floating-tag tag-two">
-            INNOVATION
+          <div className={styles.heroBenefits}>
+            <span>Equipamentos seleccionados</span>
+            <span>Pagamento faseado</span>
+            <span>Suporte técnico</span>
           </div>
         </div>
       </section>
 
       {/* CATEGORIES */}
-      <section className="categories-section">
-        <div className="section-heading">
+      <section className={styles.categoriesSection}>
+        <div className={styles.sectionHeading}>
           <div>
-            <span className="section-label">O QUE PROCURAS?</span>
+            <span className={styles.sectionLabel}>O QUE PROCURAS?</span>
             <h2>Explora as nossas categorias</h2>
           </div>
 
-          <a href="/catalogo" className="text-link">
+          <Link href="/catalogo" className={styles.textLink}>
             Ver catálogo →
-          </a>
+          </Link>
         </div>
 
-        <div className="category-grid">
+        <div className={styles.categoryGrid}>
           {categories.map((category) => (
-            <a
+            <Link
               href={category.href}
-              className="category-card"
+              className={styles.categoryCard}
               key={category.number}
             >
-              <span className="category-number">
+              <span className={styles.categoryNumber}>
                 {category.number}
               </span>
 
@@ -119,16 +98,16 @@ export default function Home() {
                 <p>{category.description}</p>
               </div>
 
-              <span className="category-arrow">↗</span>
-            </a>
+              <span className={styles.categoryArrow}>↗</span>
+            </Link>
           ))}
         </div>
       </section>
 
       {/* BUSINESS CTA */}
-      <section className="business-section">
-        <div>
-          <span className="section-label">
+      <section className={styles.businessSection}>
+        <div className={styles.businessContent}>
+          <span className={styles.sectionLabel}>
             LINUS PARA EMPRESAS
           </span>
 
@@ -143,18 +122,17 @@ export default function Home() {
             pagamento faseado e suporte técnico.
           </p>
 
-          <a href="/empresas" className="btn-primary">
+          <Link href="/empresas" className={styles.primaryButton}>
             Solicitar orçamento →
-          </a>
+          </Link>
         </div>
 
-        <div className="business-highlight">
+        <div className={styles.businessHighlight}>
           <span>TECNOLOGIA PARA NEGÓCIOS</span>
           <strong>B2B</strong>
           <small>Equipamentos · Suporte · Consultoria</small>
         </div>
       </section>
-
     </div>
   );
 }
