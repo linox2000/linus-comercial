@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -44,15 +43,13 @@ export default function AdminPage() {
 
       setStats({
         totalOrders: orders.length,
-        pendingOrders: orders.filter(
-          (order) => order.status === "pending"
-        ).length,
-        completedOrders: orders.filter(
-          (order) => order.status === "completed"
-        ).length,
+        pendingOrders: orders.filter((order) => order.status === "pending")
+          .length,
+        completedOrders: orders.filter((order) => order.status === "completed")
+          .length,
         totalSales: orders.reduce(
           (total, order) => total + Number(order.total_amount || 0),
-          0
+          0,
         ),
       });
 
@@ -76,7 +73,10 @@ export default function AdminPage() {
         </div>
 
         <nav className={styles.navigation}>
-          <Link href="/admin" className={`${styles.navLink} ${styles.activeLink}`}>
+          <Link
+            href="/admin"
+            className={`${styles.navLink} ${styles.activeLink}`}
+          >
             Visão geral
           </Link>
 
@@ -91,6 +91,9 @@ export default function AdminPage() {
           <Link href="/admin/clientes" className={styles.navLink}>
             Clientes
           </Link>
+          <Link href="/admin/orcamentos" className={styles.navLink}>
+            Orçamentos empresariais
+          </Link>
         </nav>
       </aside>
 
@@ -103,10 +106,7 @@ export default function AdminPage() {
             </p>
           </div>
 
-          <button
-            onClick={handleLogout}
-            className={styles.logoutButton}
-          >
+          <button onClick={handleLogout} className={styles.logoutButton}>
             Terminar sessão
           </button>
         </header>
@@ -136,9 +136,7 @@ export default function AdminPage() {
               <p className={styles.statValue}>
                 {loading ? "..." : stats.pendingOrders}
               </p>
-              <p className={styles.statDescription}>
-                Aguardam confirmação
-              </p>
+              <p className={styles.statDescription}>Aguardam confirmação</p>
             </div>
 
             <div className={styles.statCard}>
@@ -146,9 +144,7 @@ export default function AdminPage() {
               <p className={styles.statValue}>
                 {loading ? "..." : stats.completedOrders}
               </p>
-              <p className={styles.statDescription}>
-                Encomendas finalizadas
-              </p>
+              <p className={styles.statDescription}>Encomendas finalizadas</p>
             </div>
 
             <div className={styles.statCard}>
