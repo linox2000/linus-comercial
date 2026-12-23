@@ -1,13 +1,17 @@
 
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import styles from "./page.module.css";
 import { useRouter } from "next/navigation";
+import { createClient } from "@/lib/supabase/client";
+import styles from "./page.module.css";
 
 export default function CheckoutPage() {
-    const router = useRouter();
+  const router = useRouter();
+
+  const [isCheckingAuth, setIsCheckingAuth] = useState(true);
+
   const [formData, setFormData] = useState({
     name: "",
     phone: "",
@@ -17,9 +21,33 @@ export default function CheckoutPage() {
     address: "",
   });
 
-  function handleChange(
-    event: React.ChangeEvent<HTMLInputElement>
-  ) {
+  useEffect(() => {
+    async function checkAuthentication() {
+      const supabase = createClient();
+
+      const {
+        data: { user },
+        error,
+      } = await supabase.auth.getUser();
+
+      if (error || !user) {
+        router.replace("/entrar?next=/finalizar-encomenda");
+        return;
+      }
+
+      setFormData((current) => ({
+        ...current,
+        name: user.user_metadata?.full_name ?? "",
+        email: user.email ?? "",
+      }));
+
+      setIsCheckingAuth(false);
+    }
+
+    checkAuthentication();
+  }, [router]);
+
+  function handleChange(event: React.ChangeEvent<HTMLInputElement>) {
     const { name, value } = event.target;
 
     setFormData((current) => ({
@@ -28,23 +56,30 @@ export default function CheckoutPage() {
     }));
   }
 
-  function handleSubmit(
-  event: React.FormEvent<HTMLFormElement>
-) {
-  event.preventDefault();
+  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
 
-  sessionStorage.setItem(
-    "linus-customer",
-    JSON.stringify(formData)
-  );
+    sessionStorage.setItem(
+      "linus-customer",
+      JSON.stringify(formData)
+    );
 
-  router.push("/revisao-encomenda");
-}
+    router.push("/revisao-encomenda");
+  }
+
+  if (isCheckingAuth) {
+    return (
+      <main className={styles.page}>
+        <div className={styles.container}>
+          <p>A verificar autenticação...</p>
+        </div>
+      </main>
+    );
+  }
 
   return (
     <main className={styles.page}>
       <div className={styles.container}>
-
         <Link href="/carrinho" className={styles.backLink}>
           ← Voltar ao carrinho
         </Link>
@@ -56,10 +91,7 @@ export default function CheckoutPage() {
           </p>
         </div>
 
-        <form
-          className={styles.form}
-          onSubmit={handleSubmit}
-        >
+        <form className={styles.form} onSubmit={handleSubmit}>
           <div className={styles.field}>
             <label htmlFor="name">Nome completo</label>
             <input
@@ -135,7 +167,6 @@ export default function CheckoutPage() {
           <button type="submit" className={styles.submitButton}>
             Continuar
           </button>
-
         </form>
       </div>
     </main>

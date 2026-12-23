@@ -1,0 +1,311 @@
+
+.accountPage {
+  min-height: 75vh;
+  padding: 70px 5%;
+  background: #0b0b11;
+  color: #f5f5f7;
+}
+
+.accountContainer {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.accountHeader {
+  margin-bottom: 40px;
+}
+
+.accountHeader h1 {
+  margin-bottom: 12px;
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+
+.accountHeader p {
+  color: #8b8b9a;
+  font-size: 15px;
+}
+
+.accountCard {
+  padding: 30px;
+  border: 1px solid #303040;
+  border-radius: 12px;
+  background: #13131b;
+}
+
+.accountCard h2,
+.ordersHeader h2 {
+  margin-bottom: 22px;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.accountInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 25px;
+}
+
+.accountInfo span {
+  color: #8b8b9a;
+  font-size: 13px;
+}
+
+.accountInfo strong {
+  color: #f5f5f7;
+  font-size: 15px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.logoutButton {
+  padding: 11px 20px;
+  border: 1px solid #8d54ff;
+  border-radius: 7px;
+  background: transparent;
+  color: #a685ff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.logoutButton:hover {
+  background: #8d54ff;
+  color: #ffffff;
+}
+
+/* Histórico de encomendas */
+
+.ordersSection {
+  margin-top: 45px;
+}
+
+.ordersHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 22px;
+}
+
+.ordersHeader h2 {
+  margin-bottom: 8px;
+}
+
+.ordersHeader p {
+  color: #8b8b9a;
+  font-size: 14px;
+}
+
+.ordersCount {
+  flex-shrink: 0;
+  padding: 8px 13px;
+  border: 1px solid #303040;
+  border-radius: 20px;
+  background: #13131b;
+  color: #a685ff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.emptyOrders {
+  padding: 35px 25px;
+  border: 1px solid #303040;
+  border-radius: 12px;
+  background: #13131b;
+  text-align: center;
+}
+
+.emptyOrders h3 {
+  margin-bottom: 10px;
+  font-size: 16px;
+}
+
+.emptyOrders p {
+  color: #8b8b9a;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.ordersList {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.orderCard {
+  overflow: hidden;
+  border: 1px solid #303040;
+  border-radius: 12px;
+  background: #13131b;
+}
+
+.orderSummary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 22px 25px;
+}
+
+.orderMainInfo,
+.orderRightInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.orderNumber {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.orderDate {
+  color: #8b8b9a;
+  font-size: 12px;
+}
+
+.orderRightInfo {
+  align-items: flex-end;
+}
+
+.orderStatus {
+  padding: 6px 11px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.statusPending {
+  background: #332b19;
+  color: #f0c56b;
+}
+
+.statusConfirmed {
+  background: #192e3c;
+  color: #7bc8f0;
+}
+
+.statusProcessing {
+  background: #292044;
+  color: #bba1ff;
+}
+
+.statusCompleted {
+  background: #193426;
+  color: #78d99c;
+}
+
+.statusCancelled {
+  background: #3a2025;
+  color: #f08c98;
+}
+
+.orderTotal {
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.orderDetails {
+  border-top: 1px solid #303040;
+}
+
+.orderDetails summary {
+  padding: 15px 25px;
+  color: #a685ff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.orderDetails summary:hover {
+  color: #c5adff;
+}
+
+.orderItems {
+  padding: 5px 25px 20px;
+}
+
+.orderItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 16px 0;
+  border-bottom: 1px solid #303040;
+}
+
+.orderItem:last-child {
+  border-bottom: none;
+}
+
+.orderItemInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.orderItemInfo strong {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.orderItemInfo span {
+  color: #8b8b9a;
+  font-size: 12px;
+}
+
+.orderItemPrice {
+  flex-shrink: 0;
+  font-size: 13px;
+}
+
+/* Responsividade */
+
+@media (max-width: 600px) {
+  .accountPage {
+    padding: 45px 18px;
+  }
+
+  .accountHeader h1 {
+    font-size: 26px;
+  }
+
+  .accountCard {
+    padding: 22px;
+  }
+
+  .ordersHeader {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .orderSummary {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 20px;
+  }
+
+  .orderRightInfo {
+    align-items: flex-start;
+  }
+
+  .orderDetails summary {
+    padding: 15px 20px;
+  }
+
+  .orderItems {
+    padding: 5px 20px 15px;
+  }
+
+  .orderItem {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+  }
+}

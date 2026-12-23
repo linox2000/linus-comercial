@@ -1,0 +1,176 @@
+
+.recoveryPage {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 20px;
+  background: #0b0b11;
+}
+
+.recoveryCard {
+  width: 100%;
+  max-width: 430px;
+  padding: 40px 32px;
+  background: #13131b;
+  border: 1px solid #303040;
+  border-radius: 16px;
+}
+
+.logo {
+  display: block;
+  margin-bottom: 36px;
+  color: #f5f5f7;
+  font-size: 22px;
+  font-weight: 800;
+  text-align: center;
+  text-decoration: none;
+}
+
+.logo span {
+  color: #8d54ff;
+}
+
+.heading {
+  margin-bottom: 28px;
+  text-align: center;
+}
+
+.heading h1 {
+  margin-bottom: 10px;
+  color: #f5f5f7;
+  font-size: 25px;
+  font-weight: 700;
+}
+
+.heading p {
+  color: #8b8b9a;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.field label {
+  color: #f5f5f7;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.field input {
+  width: 100%;
+  height: 46px;
+  padding: 0 14px;
+  color: #f5f5f7;
+  background: #22222f;
+  border: 1px solid #303040;
+  border-radius: 8px;
+  outline: none;
+  font-family: inherit;
+  font-size: 13px;
+}
+
+.field input:focus {
+  border-color: #8d54ff;
+}
+
+.field input::placeholder {
+  color: #777787;
+}
+
+.passwordInput {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.passwordInput input {
+  padding-right: 85px;
+}
+
+.passwordInput button {
+  position: absolute;
+  right: 12px;
+  border: none;
+  background: transparent;
+  color: #a77aff;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.passwordInput button:hover {
+  color: #c5a8ff;
+}
+
+.errorMessage {
+  color: #ff6b6b;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.successMessage {
+  color: #4ade80;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.submitButton {
+  width: 100%;
+  height: 48px;
+  border: none;
+  border-radius: 8px;
+  background: #8d54ff;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.submitButton:hover {
+  background: #7f22fe;
+}
+
+.submitButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.loginText {
+  margin-top: 24px;
+  text-align: center;
+  font-size: 12px;
+}
+
+.loginText a {
+  color: #a77aff;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.loginText a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 480px) {
+  .recoveryCard {
+    padding: 32px 22px;
+  }
+
+  .heading h1 {
+    font-size: 22px;
+  }
+}

@@ -28,6 +28,7 @@ export default async function ProdutosPage() {
   reference,
   initials,
   image,
+  images,
   featured,
   specifications
 `,

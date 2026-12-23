@@ -12,10 +12,11 @@ type ProductCardProps = {
   product: Product;
 };
 
-export default function ProductCard({
-  product,
-}: ProductCardProps) {
- const { addToCart, totalItems } = useCart();
+export default function ProductCard({ product }: ProductCardProps) {
+  const { addToCart, items } = useCart();
+
+  const productQuantity =
+    items.find((item) => item.product.id === product.id)?.quantity ?? 0;
 
   const formattedPrice =
     product.price === null
@@ -23,7 +24,7 @@ export default function ProductCard({
       : `${product.price.toLocaleString("pt-PT")} Kz`;
 
   const whatsappLink = `https://wa.me/244931188804?text=${encodeURIComponent(
-    `Bom dia. Gostaria de obter informações sobre ${product.name}.`
+    `Bom dia. Gostaria de obter informações sobre ${product.name}.`,
   )}`;
 
   return (
@@ -44,28 +45,20 @@ export default function ProductCard({
             className={styles.productPhoto}
           />
         ) : (
-          <span className={styles.productInitials}>
-            {product.initials}
-          </span>
+          <span className={styles.productInitials}>{product.initials}</span>
         )}
 
         {product.featured && (
-          <span className={styles.featuredBadge}>
-            Destaque
-          </span>
+          <span className={styles.featuredBadge}>Destaque</span>
         )}
       </div>
 
       <div className={styles.productInformation}>
-        <span className={styles.productBrand}>
-          {product.brand}
-        </span>
+        <span className={styles.productBrand}>{product.brand}</span>
 
         <h2>{product.name}</h2>
 
-        <p className={styles.productDescription}>
-          {product.description}
-        </p>
+        <p className={styles.productDescription}>{product.description}</p>
 
         <div className={styles.productAvailability}>
           <span className={styles.availabilityDot}></span>
@@ -82,14 +75,13 @@ export default function ProductCard({
                 className={styles.productButton}
                 onClick={() => addToCart(product)}
               >
-               Adicionar ao carrinho ({totalItems})
+                {productQuantity > 0
+                  ? `No carrinho (${productQuantity})`
+                  : "Adicionar ao carrinho"}
               </button>
 
               {product.href && (
-                <Link
-                  href={product.href}
-                  className={styles.productButton}
-                >
+                <Link href={product.href} className={styles.productButton}>
                   Ver detalhes
                 </Link>
               )}

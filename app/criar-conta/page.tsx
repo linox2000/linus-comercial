@@ -1,0 +1,229 @@
+
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { createClient } from "@/lib/supabase/client";
+import styles from "./page.module.css";
+
+export default function CriarContaPage() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const supabase = createClient();
+
+  const next = searchParams.get("next");
+
+  const destination =
+    next === "/finalizar-encomenda" ? next : "/catalogo";
+
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [errorMessage, setErrorMessage] = useState("");
+  const [successMessage, setSuccessMessage] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
+  async function handleRegister(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    setErrorMessage("");
+    setSuccessMessage("");
+
+    if (password !== confirmPassword) {
+      setErrorMessage("As palavras-passe não coincidem.");
+      return;
+    }
+
+    if (password.length < 8) {
+      setErrorMessage("A palavra-passe deve ter pelo menos 8 caracteres.");
+      return;
+    }
+
+    setIsLoading(true);
+
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: {
+        data: {
+          full_name: name,
+        },
+        emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(destination)}`,
+      },
+    });
+
+    if (error) {
+      console.error("Erro no registo:", error);
+      setErrorMessage(error.message);
+      setIsLoading(false);
+      return;
+    }
+
+    if (data.session) {
+      router.replace(destination);
+      router.refresh();
+      return;
+    }
+
+    setSuccessMessage(
+      "Conta criada! Verifica o teu e-mail para confirmares o registo.",
+    );
+    setIsLoading(false);
+  }
+
+  async function handleGoogleRegister() {
+    setErrorMessage("");
+    setIsLoading(true);
+
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(destination)}`,
+      },
+    });
+
+    if (error) {
+      setErrorMessage("Não foi possível iniciar o registo com Google.");
+      setIsLoading(false);
+    }
+  }
+
+  return (
+    <main className={styles.registerPage}>
+      <div className={styles.registerCard}>
+        <Link href="/" className={styles.logo}>
+          Linus<span>-Comercial</span>
+        </Link>
+
+        <div className={styles.heading}>
+          <h1>Criar uma conta</h1>
+          <p>Regista-te para começares a tua experiência connosco.</p>
+        </div>
+
+        <button
+          type="button"
+          className={styles.socialButton}
+          onClick={handleGoogleRegister}
+          disabled={isLoading}
+        >
+          Continuar com Google
+        </button>
+
+        <div className={styles.separator}>
+          <span>ou regista-te com o teu e-mail</span>
+        </div>
+
+        <form onSubmit={handleRegister} className={styles.form}>
+          <div className={styles.field}>
+            <label htmlFor="name">Nome completo</label>
+            <input
+              id="name"
+              type="text"
+              placeholder="O teu nome"
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              required
+            />
+          </div>
+
+          <div className={styles.field}>
+            <label htmlFor="email">E-mail</label>
+            <input
+              id="email"
+              type="email"
+              placeholder="exemplo@email.com"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              required
+            />
+          </div>
+
+          <div className={styles.field}>
+            <label htmlFor="password">Palavra-passe</label>
+
+            <div className={styles.passwordInput}>
+              <input
+                id="password"
+                type={showPassword ? "text" : "password"}
+                placeholder="Mínimo de 8 caracteres"
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                minLength={8}
+                required
+              />
+
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                aria-label={
+                  showPassword
+                    ? "Ocultar palavra-passe"
+                    : "Mostrar palavra-passe"
+                }
+              >
+                {showPassword ? "Ocultar" : "Mostrar"}
+              </button>
+            </div>
+          </div>
+
+          <div className={styles.field}>
+            <label htmlFor="confirmPassword">Confirmar palavra-passe</label>
+
+            <div className={styles.passwordInput}>
+              <input
+                id="confirmPassword"
+                type={showConfirmPassword ? "text" : "password"}
+                placeholder="Repete a palavra-passe"
+                value={confirmPassword}
+                onChange={(event) => setConfirmPassword(event.target.value)}
+                minLength={8}
+                required
+              />
+
+              <button
+                type="button"
+                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                aria-label={
+                  showConfirmPassword
+                    ? "Ocultar confirmação da palavra-passe"
+                    : "Mostrar confirmação da palavra-passe"
+                }
+              >
+                {showConfirmPassword ? "Ocultar" : "Mostrar"}
+              </button>
+            </div>
+          </div>
+
+          {errorMessage && (
+            <p className={styles.errorMessage}>{errorMessage}</p>
+          )}
+
+          {successMessage && (
+            <p className={styles.successMessage}>{successMessage}</p>
+          )}
+
+          <button
+            type="submit"
+            className={styles.submitButton}
+            disabled={isLoading}
+          >
+            {isLoading ? "A criar conta..." : "Criar conta"}
+          </button>
+        </form>
+
+        <p className={styles.loginText}>
+          Já tens uma conta?{" "}
+          <Link
+            href={`/entrar${destination === "/finalizar-encomenda" ? "?next=/finalizar-encomenda" : ""}`}
+          >
+            Entrar
+          </Link>
+        </p>
+      </div>
+    </main>
+  );
+}

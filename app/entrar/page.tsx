@@ -1,0 +1,175 @@
+
+"use client";
+
+import { Suspense, useState } from "react";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { createClient } from "@/lib/supabase/client";
+import styles from "./page.module.css";
+
+function EntrarForm() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const supabase = createClient();
+
+  const next = searchParams.get("next");
+
+  const destination =
+    next === "/finalizar-encomenda" ? next : "/catalogo";
+
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [errorMessage, setErrorMessage] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+
+  async function handleGoogleLogin() {
+    setErrorMessage("");
+    setIsLoading(true);
+
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(destination)}`,
+      },
+    });
+
+    if (error) {
+      setErrorMessage("Não foi possível iniciar a autenticação Google.");
+      setIsLoading(false);
+    }
+  }
+
+  async function handleLogin(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    setIsLoading(true);
+    setErrorMessage("");
+
+    const { error } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    });
+
+    if (error) {
+      setErrorMessage("E-mail ou palavra-passe incorrectos.");
+      setIsLoading(false);
+      return;
+    }
+
+    router.replace(destination);
+    router.refresh();
+  }
+
+  return (
+    <main className={styles.loginPage}>
+      <div className={styles.loginCard}>
+        <Link href="/" className={styles.logo}>
+          Linus<span>-Comercial</span>
+        </Link>
+
+        <div className={styles.heading}>
+          <h1>Bem-vindo de volta</h1>
+          <p>Entra na tua conta para continuares.</p>
+        </div>
+
+        <form onSubmit={handleLogin} className={styles.form}>
+          <button
+            type="button"
+            className={styles.socialButton}
+            onClick={handleGoogleLogin}
+            disabled={isLoading}
+          >
+            Continuar com Google
+          </button>
+
+          <div className={styles.separator}>
+            <span>ou entra com o teu e-mail</span>
+          </div>
+
+          <div className={styles.field}>
+            <label htmlFor="email">E-mail</label>
+            <input
+              id="email"
+              type="email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              placeholder="teuemail@exemplo.com"
+              autoComplete="email"
+              required
+            />
+          </div>
+
+          <div className={styles.field}>
+            <label htmlFor="password">Palavra-passe</label>
+
+            <div className={styles.passwordInput}>
+              <input
+                id="password"
+                type={showPassword ? "text" : "password"}
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                placeholder="Introduz a tua palavra-passe"
+                autoComplete="current-password"
+                required
+              />
+
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                aria-label={
+                  showPassword
+                    ? "Ocultar palavra-passe"
+                    : "Mostrar palavra-passe"
+                }
+              >
+                {showPassword ? "Ocultar" : "Mostrar"}
+              </button>
+            </div>
+          </div>
+
+          <Link
+            href="/recuperar-palavra-passe"
+            className={styles.forgotPassword}
+          >
+            Esqueci-me da palavra-passe
+          </Link>
+
+          {errorMessage && (
+            <p className={styles.errorMessage} role="alert">
+              {errorMessage}
+            </p>
+          )}
+
+          <button
+            type="submit"
+            className={styles.submitButton}
+            disabled={isLoading}
+          >
+            {isLoading ? "A entrar..." : "Entrar"}
+          </button>
+        </form>
+
+        <p className={styles.registerText}>
+          Ainda não tens conta? <Link href={`/criar-conta${next === "/finalizar-encomenda" ? "?next=/finalizar-encomenda" : ""}`}>Criar conta</Link>
+        </p>
+      </div>
+    </main>
+  );
+}
+
+export default function EntrarPage() {
+  return (
+    <Suspense
+      fallback={
+        <main className={styles.loginPage}>
+          <div className={styles.loginCard}>
+            <p>A carregar...</p>
+          </div>
+        </main>
+      }
+    >
+      <EntrarForm />
+    </Suspense>
+  );
+}

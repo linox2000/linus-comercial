@@ -1,0 +1,306 @@
+
+.registerPage {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 59% 41%;
+  position: relative;
+  background: #0b0b11;
+  color: #f5f5f7;
+}
+
+/* Painel visual esquerdo */
+
+.registerPage::before {
+  content: "";
+  grid-column: 1;
+  grid-row: 1;
+  background:
+    radial-gradient(ellipse at 30% 35%, rgba(193, 61, 255, 0.8), transparent 45%),
+    radial-gradient(ellipse at 75% 70%, rgba(0, 180, 255, 0.65), transparent 45%),
+    radial-gradient(ellipse at 50% 50%, rgba(127, 34, 254, 0.8), transparent 65%),
+    linear-gradient(135deg, #37106f, #17102f 65%, #101d49);
+  position: relative;
+  overflow: hidden;
+}
+
+.registerPage::after {
+  content: "TECNOLOGIA QUE IMPULSIONA O TEU NEGÓCIO";
+  white-space: pre-line;
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 59%;
+  padding: 0 7%;
+  box-sizing: border-box;
+  transform: translateY(-50%);
+  color: #ffffff;
+  font-size: clamp(30px, 3.5vw, 48px);
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: -1.5px;
+  text-align: left;
+  text-shadow: 0 3px 30px rgba(0, 0, 0, 0.25);
+}
+
+/* Formulário */
+
+.registerCard {
+  grid-column: 2;
+  grid-row: 1;
+  width: 100%;
+  min-height: 100vh;
+  padding: 40px clamp(28px, 5vw, 80px);
+  background: #13131b;
+  border-left: 1px solid #303040;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.logo {
+  display: block;
+  width: fit-content;
+  margin-bottom: 35px;
+  color: #f5f5f7;
+  font-size: 25px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.logo span {
+  color: #8d54ff;
+}
+
+.heading {
+  margin-bottom: 25px;
+}
+
+.heading h1 {
+  margin-bottom: 9px;
+  color: #f5f5f7;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.7px;
+}
+
+.heading p {
+  color: #8b8b9a;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* Google */
+
+.socialButton {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #303040;
+  border-radius: 8px;
+  background: #22222f;
+  color: #f5f5f7;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.socialButton:hover {
+  background: #303040;
+  border-color: #8d54ff;
+}
+
+.socialButton:disabled,
+.submitButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.separator {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 0;
+  color: #8b8b9a;
+  font-size: 12px;
+}
+
+.separator::before,
+.separator::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #303040;
+}
+
+/* Campos */
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.field label {
+  color: #f5f5f7;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.field input {
+  width: 100%;
+  padding: 13px 14px;
+  border: 1px solid #303040;
+  border-radius: 8px;
+  outline: none;
+  background: #0b0b11;
+  color: #f5f5f7;
+  font-family: inherit;
+  font-size: 14px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.field input::placeholder {
+  color: #686879;
+}
+
+.field input:focus {
+  border-color: #8d54ff;
+  box-shadow: 0 0 0 3px rgba(141, 84, 255, 0.12);
+}
+
+/* Mostrar / ocultar palavra-passe */
+
+.passwordInput {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.passwordInput input {
+  padding-right: 85px;
+}
+
+.passwordInput button {
+  position: absolute;
+  right: 12px;
+  border: none;
+  background: transparent;
+  color: #a77aff;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.passwordInput button:hover {
+  color: #c5a8ff;
+}
+
+/* Mensagens */
+
+.errorMessage,
+.successMessage {
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.errorMessage {
+  color: #ff6b6b;
+}
+
+.successMessage {
+  color: #4ade80;
+}
+
+/* Botão de registo */
+
+.submitButton {
+  width: 100%;
+  margin-top: 5px;
+  padding: 15px;
+  border: none;
+  border-radius: 8px;
+  background: linear-gradient(100deg, #8d54ff, #7f22fe);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.submitButton:hover {
+  opacity: 0.9;
+  transform: translateY(-1px);
+}
+
+/* Login */
+
+.loginText {
+  margin-top: 24px;
+  color: #8b8b9a;
+  text-align: center;
+  font-size: 13px;
+}
+
+.loginText a {
+  color: #a77aff;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.loginText a:hover {
+  text-decoration: underline;
+}
+
+/* Responsividade */
+
+@media (max-width: 850px) {
+  .registerPage {
+    grid-template-columns: 42% 58%;
+  }
+
+  .registerCard {
+    padding: 35px 28px;
+  }
+
+  .registerPage::after {
+    width: 42%;
+    padding: 0 5%;
+    font-size: 27px;
+  }
+}
+
+@media (max-width: 600px) {
+  .registerPage {
+    display: flex;
+    justify-content: center;
+    padding: 25px 16px;
+  }
+
+  .registerPage::before,
+  .registerPage::after {
+    display: none;
+  }
+
+  .registerCard {
+    min-height: auto;
+    max-width: 460px;
+    padding: 32px 25px;
+    border: 1px solid #303040;
+    border-radius: 14px;
+  }
+
+  .logo {
+    margin-bottom: 28px;
+  }
+
+  .heading h1 {
+    font-size: 24px;
+  }
+}
