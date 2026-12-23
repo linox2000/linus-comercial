@@ -1,84 +1,153 @@
 
+import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
-import styles from './page.module.css'
+import styles from "./page.module.css";
 
-export const metadata = {
-  title: "Sobre Nós",
+export const metadata: Metadata = {
+  title: "Sobre Nós | Linus-Comercial",
   description:
-    "Conheça a Linus-Comercial, uma empresa angolana dedicada à tecnologia, equipamentos informáticos e soluções digitais.",
+    "Conheça Manuel Lino, Fundador e CEO da Linus-Comercial, e descubra a nossa missão de aproximar pessoas e empresas das melhores soluções tecnológicas em Angola.",
 };
+
+const products = [
+  "Computadores profissionais e equipamentos de alto desempenho",
+  "Smartphones premium",
+  "Acessórios e periféricos",
+  "Soluções empresariais e serviços de TI",
+  "Marketing digital e criação de conteúdos",
+];
+
+const values = [
+  {
+    number: "01",
+    title: "Qualidade",
+    description:
+      "Produtos seleccionados pela sua qualidade, fiabilidade e desempenho.",
+  },
+  {
+    number: "02",
+    title: "Confiança",
+    description:
+      "Transparência, compromisso e relações duradouras com os nossos clientes.",
+  },
+  {
+    number: "03",
+    title: "Inovação",
+    description:
+      "Tecnologia e soluções para acompanhar a evolução das pessoas e dos negócios.",
+  },
+];
 
 export default function SobreNosPage() {
   return (
-    <div className={styles.aboutPage}>
+    <main className={styles.aboutPage}>
       <section className={styles.aboutHero}>
-        <span className={styles.aboutLabel}>
-          SOBRE A LINUS-COMERCIAL
-        </span>
+        <div className={styles.heroContent}>
+          <span className={styles.aboutLabel}>
+            SOBRE A LINUS-COMERCIAL
+          </span>
 
-        <h1>
-          Tecnologia que transforma
-          <span> oportunidades em resultados.</span>
-        </h1>
+          <h1>
+            Tecnologia que impulsiona
+            <span> pessoas e negócios.</span>
+          </h1>
 
-        <p>
-          Somos uma empresa angolana dedicada a aproximar
-          pessoas e empresas das melhores soluções
-          tecnológicas, ajudando-as a crescer e a trabalhar
-          de forma mais eficiente.
-        </p>
+          <p>
+            Somos uma empresa angolana dedicada a oferecer
+            soluções tecnológicas de qualidade, ajudando
+            pessoas e empresas a crescer e a trabalhar de
+            forma mais eficiente.
+          </p>
 
-        <Link href="/catalogo" className={styles.aboutButton}>
-          Explorar catálogo
-        </Link>
+          <Link href="/catalogo" className={styles.aboutButton}>
+            Explorar catálogo
+          </Link>
+        </div>
+
+        <div className={styles.founderSection}>
+          <div className={styles.founderImage}>
+            <Image
+              src="/images/manuel-lino.webp"
+              alt="Manuel Lino, Fundador e CEO da Linus-Comercial"
+              fill
+              priority
+              sizes="(max-width: 768px) 100vw, 50vw"
+            />
+          </div>
+
+          <div className={styles.founderCard}>
+            <h2>Manuel Lino</h2>
+            <span>Fundador e CEO</span>
+            <p>
+              "A nossa missão é aproximar pessoas e empresas
+              da tecnologia que impulsiona o seu crescimento."
+            </p>
+          </div>
+        </div>
       </section>
 
       <section className={styles.aboutIntro}>
-        <div>
+        <div className={styles.introContent}>
           <span className={styles.aboutLabel}>QUEM SOMOS</span>
-          <h2>Mais do que tecnologia. Criamos soluções.</h2>
+
+          <h2>
+            Mais do que tecnologia.
+            <span> Criamos soluções.</span>
+          </h2>
+
+          <p>
+            A Linus-Comercial nasceu com o propósito de
+            disponibilizar equipamentos tecnológicos de
+            qualidade e soluções informáticas adaptadas às
+            necessidades de particulares, profissionais e
+            empresas em Angola.
+          </p>
         </div>
 
-        <p>
-          A Linus-Comercial nasceu com o propósito de
-          disponibilizar equipamentos tecnológicos de
-          qualidade e soluções informáticas adaptadas às
-          necessidades de particulares, profissionais
-          e empresas em Angola.
-        </p>
+        <div className={styles.productsSection}>
+          <h2>O que vendemos e oferecemos</h2>
+
+          <ul>
+            {products.map((product) => (
+              <li key={product}>{product}</li>
+            ))}
+          </ul>
+        </div>
       </section>
 
       <section className={styles.aboutValues}>
-        <article>
-          <span>01</span>
-          <h3>A nossa missão</h3>
-          <p>
-            Facilitar o acesso à tecnologia e às soluções
-            digitais, contribuindo para a produtividade
-            e o crescimento dos nossos clientes.
-          </p>
-        </article>
-
-        <article>
-          <span>02</span>
-          <h3>A nossa visão</h3>
-          <p>
-            Ser uma referência em tecnologia e soluções
-            informáticas em Angola, reconhecida pela
-            qualidade, confiança e inovação.
-          </p>
-        </article>
-
-        <article>
-          <span>03</span>
-          <h3>Os nossos valores</h3>
-          <p>
-            Compromisso, transparência, inovação,
-            responsabilidade e foco na satisfação
-            dos nossos clientes.
-          </p>
-        </article>
+        {values.map((value) => (
+          <article key={value.number}>
+            <span>{value.number}</span>
+            <h3>{value.title}</h3>
+            <p>{value.description}</p>
+          </article>
+        ))}
       </section>
-    </div>
+
+      <section className={styles.ceoMessage}>
+        <span className={styles.aboutLabel}>UMA MENSAGEM DO FUNDADOR</span>
+
+        <h2>Olá, sou o Manuel Lino.</h2>
+
+        <p>
+          Criei a Linus-Comercial com uma visão clara:
+          tornar a tecnologia de qualidade mais acessível
+          e ajudar pessoas e empresas a encontrar as
+          ferramentas certas para crescer.
+        </p>
+
+        <p>
+          Acredito que cada cliente merece mais do que um
+          produto. Merece orientação, confiança e
+          acompanhamento. É esse compromisso que procuramos
+          levar a cada relação que construímos.
+        </p>
+
+        <strong>Manuel Lino</strong>
+        <span>Fundador e CEO — Linus-Comercial</span>
+      </section>
+    </main>
   );
 }
