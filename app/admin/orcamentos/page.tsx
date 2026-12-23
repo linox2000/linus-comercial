@@ -4,7 +4,7 @@ import styles from "./page.module.css";
 import adminStyles from "../admin.module.css";
 import QuoteStatusSelect from "./QuoteStatusSelect";
 import BackToDashboard from "../BackToDashboard";
-
+import QuoteDetails from "./QuoteDetails";
 export const instant = false;
 
 export default async function OrcamentosPage() {
@@ -71,6 +71,7 @@ export default async function OrcamentosPage() {
                 <th>Descrição</th>
                 <th>Data</th>
                 <th>Estado</th>
+                <th>Detalhes</th>
               </tr>
             </thead>
 
@@ -111,6 +112,9 @@ export default async function OrcamentosPage() {
                           | "rejected"
                       }
                     />
+                  </td>
+                  <td>
+                    <QuoteDetails quote={quote} />
                   </td>
                 </tr>
               ))}
