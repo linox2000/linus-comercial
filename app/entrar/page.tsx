@@ -94,7 +94,7 @@ function EntrarForm() {
               type="email"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
-              placeholder="teuemail@exemplo.com"
+              placeholder="teu email@exemplo.com"
               autoComplete="email"
               required
             />

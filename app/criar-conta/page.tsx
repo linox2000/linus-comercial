@@ -1,13 +1,13 @@
 
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import styles from "./page.module.css";
 
-export default function CriarContaPage() {
+function CriarContaForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const supabase = createClient();
@@ -225,5 +225,21 @@ export default function CriarContaPage() {
         </p>
       </div>
     </main>
+  );
+}
+
+export default function CriarContaPage() {
+  return (
+    <Suspense
+      fallback={
+        <main className={styles.registerPage}>
+          <div className={styles.registerCard}>
+            <p>A carregar...</p>
+          </div>
+        </main>
+      }
+    >
+      <CriarContaForm />
+    </Suspense>
   );
 }
