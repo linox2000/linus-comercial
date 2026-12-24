@@ -4,7 +4,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
+import { onAuthStateChanged } from "firebase/auth";
+import { auth } from "@/lib/firebase/client";
 import styles from "./page.module.css";
 
 export default function CheckoutPage() {
@@ -22,29 +23,22 @@ export default function CheckoutPage() {
   });
 
   useEffect(() => {
-    async function checkAuthentication() {
-      const supabase = createClient();
-
-      const {
-        data: { user },
-        error,
-      } = await supabase.auth.getUser();
-
-      if (error || !user) {
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      if (!user) {
         router.replace("/entrar?next=/finalizar-encomenda");
         return;
       }
 
       setFormData((current) => ({
         ...current,
-        name: user.user_metadata?.full_name ?? "",
+        name: user.displayName ?? "",
         email: user.email ?? "",
       }));
 
       setIsCheckingAuth(false);
-    }
+    });
 
-    checkAuthentication();
+    return () => unsubscribe();
   }, [router]);
 
   function handleChange(event: React.ChangeEvent<HTMLInputElement>) {
@@ -61,7 +55,7 @@ export default function CheckoutPage() {
 
     sessionStorage.setItem(
       "linus-customer",
-      JSON.stringify(formData)
+      JSON.stringify(formData),
     );
 
     router.push("/revisao-encomenda");

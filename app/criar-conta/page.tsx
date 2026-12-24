@@ -1,26 +1,32 @@
+
 "use client";
 
 import { Suspense, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
+import {
+  createUserWithEmailAndPassword,
+  GoogleAuthProvider,
+  signInWithPopup,
+  updateProfile,
+  signOut,
+} from "firebase/auth";
+import { auth } from "@/lib/firebase/client";
 import styles from "./page.module.css";
 
 function CriarContaForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const supabase = createClient();
 
   const next = searchParams.get("next");
-
-  const destination = next === "/finalizar-encomenda" ? next : "/catalogo";
+  const destination =
+    next === "/finalizar-encomenda" ? next : "/catalogo";
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
-  const [successMessage, setSuccessMessage] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -28,11 +34,27 @@ function CriarContaForm() {
     "password" | "confirmPassword" | null
   >(null);
 
-  async function handleRegister(event: React.FormEvent<HTMLFormElement>) {
+  async function createServerSession(idToken: string) {
+    const response = await fetch("/api/auth/firebase-session", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      credentials: "same-origin",
+      body: JSON.stringify({ idToken }),
+    });
+
+    if (!response.ok) {
+      throw new Error("Não foi possível criar a sessão no servidor.");
+    }
+  }
+
+  async function handleRegister(
+    event: React.FormEvent<HTMLFormElement>,
+  ) {
     event.preventDefault();
 
     setErrorMessage("");
-    setSuccessMessage("");
 
     if (password !== confirmPassword) {
       setErrorMessage("As palavras-passe não coincidem.");
@@ -40,55 +62,77 @@ function CriarContaForm() {
     }
 
     if (password.length < 8) {
-      setErrorMessage("A palavra-passe deve ter pelo menos 8 caracteres.");
+      setErrorMessage(
+        "A palavra-passe deve ter pelo menos 8 caracteres.",
+      );
       return;
     }
 
     setIsLoading(true);
 
-    const { data, error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        data: {
-          full_name: name,
-        },
-        emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(destination)}`,
-      },
-    });
+    try {
+      const result = await createUserWithEmailAndPassword(
+        auth,
+        email.trim(),
+        password,
+      );
 
-    if (error) {
-      console.error("Erro no registo:", error);
-      setErrorMessage(error.message);
-      setIsLoading(false);
-      return;
-    }
+      await updateProfile(result.user, {
+        displayName: name.trim(),
+      });
 
-    if (data.session) {
+      const idToken = await result.user.getIdToken();
+
+      await createServerSession(idToken);
+
       router.replace(destination);
       router.refresh();
-      return;
-    }
+    } catch (error) {
+      console.error("Erro no registo:", error);
 
-    setSuccessMessage(
-      "Conta criada! Verifica o teu e-mail para confirmares o registo.",
-    );
-    setIsLoading(false);
+      await signOut(auth).catch(() => {});
+
+      const firebaseError = error as { code?: string };
+
+      if (firebaseError.code === "auth/email-already-in-use") {
+        setErrorMessage("Este endereço de e-mail já está registado.");
+      } else if (firebaseError.code === "auth/invalid-email") {
+        setErrorMessage("O endereço de e-mail não é válido.");
+      } else if (firebaseError.code === "auth/weak-password") {
+        setErrorMessage("A palavra-passe é demasiado fraca.");
+      } else {
+        setErrorMessage(
+          "Não foi possível criar a conta. Tenta novamente.",
+        );
+      }
+
+      setIsLoading(false);
+    }
   }
 
   async function handleGoogleRegister() {
     setErrorMessage("");
     setIsLoading(true);
 
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: {
-        redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(destination)}`,
-      },
-    });
+    try {
+      const provider = new GoogleAuthProvider();
 
-    if (error) {
-      setErrorMessage("Não foi possível iniciar o registo com Google.");
+      const result = await signInWithPopup(auth, provider);
+      const idToken = await result.user.getIdToken();
+
+      await createServerSession(idToken);
+
+      router.replace(destination);
+      router.refresh();
+    } catch (error) {
+      console.error("Erro no registo Google:", error);
+
+      await signOut(auth).catch(() => {});
+
+      setErrorMessage(
+        "Não foi possível iniciar o registo com Google. Tenta novamente.",
+      );
+
       setIsLoading(false);
     }
   }
@@ -155,12 +199,16 @@ function CriarContaForm() {
                 onChange={(event) => setPassword(event.target.value)}
                 onKeyDown={(event) =>
                   setCapsLockField(
-                    event.getModifierState("CapsLock") ? "password" : null,
+                    event.getModifierState("CapsLock")
+                      ? "password"
+                      : null,
                   )
                 }
                 onKeyUp={(event) =>
                   setCapsLockField(
-                    event.getModifierState("CapsLock") ? "password" : null,
+                    event.getModifierState("CapsLock")
+                      ? "password"
+                      : null,
                   )
                 }
                 onBlur={() => setCapsLockField(null)}
@@ -188,7 +236,9 @@ function CriarContaForm() {
           </div>
 
           <div className={styles.field}>
-            <label htmlFor="confirmPassword">Confirmar palavra-passe</label>
+            <label htmlFor="confirmPassword">
+              Confirmar palavra-passe
+            </label>
 
             <div className={styles.passwordInput}>
               <input
@@ -196,7 +246,9 @@ function CriarContaForm() {
                 type={showConfirmPassword ? "text" : "password"}
                 placeholder="Repete a palavra-passe"
                 value={confirmPassword}
-                onChange={(event) => setConfirmPassword(event.target.value)}
+                onChange={(event) =>
+                  setConfirmPassword(event.target.value)
+                }
                 onKeyDown={(event) =>
                   setCapsLockField(
                     event.getModifierState("CapsLock")
@@ -217,7 +269,9 @@ function CriarContaForm() {
 
               <button
                 type="button"
-                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                onClick={() =>
+                  setShowConfirmPassword(!showConfirmPassword)
+                }
                 aria-label={
                   showConfirmPassword
                     ? "Ocultar confirmação da palavra-passe"
@@ -228,20 +282,15 @@ function CriarContaForm() {
               </button>
             </div>
 
-            {capsLockField === "password" && (
+            {capsLockField === "confirmPassword" && (
               <p className={styles.capsLockWarning} role="status">
                 ⚠ Caps Lock está activado
               </p>
             )}
-            
           </div>
 
           {errorMessage && (
             <p className={styles.errorMessage}>{errorMessage}</p>
-          )}
-
-          {successMessage && (
-            <p className={styles.successMessage}>{successMessage}</p>
           )}
 
           <button
@@ -256,7 +305,11 @@ function CriarContaForm() {
         <p className={styles.loginText}>
           Já tens uma conta?{" "}
           <Link
-            href={`/entrar${destination === "/finalizar-encomenda" ? "?next=/finalizar-encomenda" : ""}`}
+            href={`/entrar${
+              destination === "/finalizar-encomenda"
+                ? "?next=/finalizar-encomenda"
+                : ""
+            }`}
           >
             Entrar
           </Link>

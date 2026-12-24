@@ -3,12 +3,11 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/client";
+import { sendPasswordResetEmail } from "firebase/auth";
+import { auth } from "@/lib/firebase/client";
 import styles from "./page.module.css";
 
 export default function RecuperarPalavraPassePage() {
-  const supabase = createClient();
-
   const [email, setEmail] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
@@ -21,21 +20,21 @@ export default function RecuperarPalavraPassePage() {
     setSuccessMessage("");
     setIsLoading(true);
 
-    const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}/auth/callback?next=/redefinir-palavra-passe`,
-    });
+    try {
+      await sendPasswordResetEmail(auth, email.trim());
 
-    if (error) {
-      setErrorMessage("Não foi possível enviar o e-mail. Tenta novamente.");
+      setSuccessMessage(
+        "Se existir uma conta associada a este e-mail, receberás uma mensagem com as instruções para recuperar a palavra-passe.",
+      );
+    } catch (error) {
+      console.error("Erro na recuperação da palavra-passe:", error);
+
+      setErrorMessage(
+        "Não foi possível enviar o e-mail. Verifica o endereço e tenta novamente.",
+      );
+    } finally {
       setIsLoading(false);
-      return;
     }
-
-    setSuccessMessage(
-      "Se existir uma conta associada a este e-mail, receberás uma mensagem com as instruções para recuperar a palavra-passe."
-    );
-
-    setIsLoading(false);
   }
 
   return (

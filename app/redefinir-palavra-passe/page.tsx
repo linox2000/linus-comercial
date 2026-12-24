@@ -1,15 +1,21 @@
 
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
+import { useRouter, useSearchParams } from "next/navigation";
+import {
+  confirmPasswordReset,
+  verifyPasswordResetCode,
+} from "firebase/auth";
+import { auth } from "@/lib/firebase/client";
 import styles from "./page.module.css";
 
-export default function RedefinirPalavraPassePage() {
+function RedefinirPalavraPasseForm() {
   const router = useRouter();
-  const supabase = createClient();
+  const searchParams = useSearchParams();
+
+  const oobCode = searchParams.get("oobCode");
 
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -20,15 +26,24 @@ export default function RedefinirPalavraPassePage() {
   const [isLoading, setIsLoading] = useState(false);
 
   async function handlePasswordUpdate(
-    event: React.FormEvent<HTMLFormElement>
+    event: React.FormEvent<HTMLFormElement>,
   ) {
     event.preventDefault();
 
     setErrorMessage("");
     setSuccessMessage("");
 
+    if (!oobCode) {
+      setErrorMessage(
+        "Link de recuperação inválido ou incompleto. Solicita um novo link.",
+      );
+      return;
+    }
+
     if (password.length < 8) {
-      setErrorMessage("A palavra-passe deve ter pelo menos 8 caracteres.");
+      setErrorMessage(
+        "A palavra-passe deve ter pelo menos 8 caracteres.",
+      );
       return;
     }
 
@@ -39,24 +54,25 @@ export default function RedefinirPalavraPassePage() {
 
     setIsLoading(true);
 
-    const { error } = await supabase.auth.updateUser({
-      password,
-    });
+    try {
+      await verifyPasswordResetCode(auth, oobCode);
 
-    if (error) {
+      await confirmPasswordReset(auth, oobCode, password);
+
+      setSuccessMessage("Palavra-passe actualizada com sucesso.");
+
+      setTimeout(() => {
+        router.replace("/entrar");
+      }, 2000);
+    } catch (error) {
+      console.error("Erro ao redefinir a palavra-passe:", error);
+
       setErrorMessage(
-        "Não foi possível actualizar a palavra-passe. Solicita um novo link de recuperação."
+        "O link de recuperação é inválido ou expirou. Solicita um novo link.",
       );
+
       setIsLoading(false);
-      return;
     }
-
-    setSuccessMessage("Palavra-passe actualizada com sucesso.");
-    setIsLoading(false);
-
-    setTimeout(() => {
-      router.replace("/entrar");
-    }, 2000);
   }
 
   return (
@@ -105,7 +121,9 @@ export default function RedefinirPalavraPassePage() {
                 id="confirmPassword"
                 type={showConfirmPassword ? "text" : "password"}
                 value={confirmPassword}
-                onChange={(event) => setConfirmPassword(event.target.value)}
+                onChange={(event) =>
+                  setConfirmPassword(event.target.value)
+                }
                 placeholder="Repete a palavra-passe"
                 autoComplete="new-password"
                 required
@@ -139,7 +157,9 @@ export default function RedefinirPalavraPassePage() {
             className={styles.submitButton}
             disabled={isLoading || !!successMessage}
           >
-            {isLoading ? "A actualizar..." : "Actualizar palavra-passe"}
+            {isLoading
+              ? "A actualizar..."
+              : "Actualizar palavra-passe"}
           </button>
         </form>
 
@@ -148,5 +168,21 @@ export default function RedefinirPalavraPassePage() {
         </p>
       </div>
     </main>
+  );
+}
+
+export default function RedefinirPalavraPassePage() {
+  return (
+    <Suspense
+      fallback={
+        <main className={styles.recoveryPage}>
+          <div className={styles.recoveryCard}>
+            <p>A carregar...</p>
+          </div>
+        </main>
+      }
+    >
+      <RedefinirPalavraPasseForm />
+    </Suspense>
   );
 }

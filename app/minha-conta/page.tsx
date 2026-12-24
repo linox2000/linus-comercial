@@ -1,7 +1,9 @@
 
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { getFirebaseSessionUser } from "@/lib/firebase/session";
+import { getCustomerByFirebaseUid } from "@/lib/firebase/customer";
+import { supabaseServer } from "@/lib/supabase-server";
 import LogoutButton from "./logout-button";
 import styles from "./page.module.css";
 
@@ -39,31 +41,19 @@ function formatDate(value: string) {
 export default async function MinhaContaPage() {
   await connection();
 
-  const supabase = await createClient();
+  // 1. Validar a sessão Firebase
+  const user = await getFirebaseSessionUser();
 
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
-
-  if (authError || !user) {
+  if (!user) {
     redirect("/entrar");
   }
 
-  // 1. Identificar o perfil do cliente
-  const { data: customer, error: customerError } = await supabase
-    .from("customers")
-    .select("id")
-    .eq("user_id", user.id)
-    .maybeSingle();
+  // 2. Identificar o perfil associado ao Firebase UID
+  const customer = await getCustomerByFirebaseUid(user.uid);
 
-  if (customerError) {
-    console.error("Erro ao consultar perfil do cliente:", customerError);
-  }
-
-  // 2. Consultar as encomendas e respectivos artigos
+  // 3. Consultar as encomendas do cliente
   const { data: orders, error: ordersError } = customer
-    ? await supabase
+    ? await supabaseServer
         .from("orders")
         .select(`
           id,
@@ -100,7 +90,7 @@ export default async function MinhaContaPage() {
 
           <div className={styles.accountInfo}>
             <span>Endereço de e-mail</span>
-            <strong>{user.email}</strong>
+            <strong>{user.email ?? "Não disponível"}</strong>
           </div>
 
           <LogoutButton />
@@ -118,7 +108,7 @@ export default async function MinhaContaPage() {
             </span>
           </div>
 
-          {customerError || ordersError ? (
+          {ordersError ? (
             <div className={styles.emptyOrders}>
               <h3>Não foi possível carregar as encomendas.</h3>
               <p>Por favor, tente novamente mais tarde.</p>

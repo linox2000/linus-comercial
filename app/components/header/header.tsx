@@ -1,58 +1,56 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { onAuthStateChanged, signOut } from "firebase/auth";
+import { auth } from "@/lib/firebase/client";
 import { useCart } from "@/app/context/CartContext";
-import { createClient } from "@/lib/supabase/client";
 import styles from "./header.module.css";
 
 export default function Header() {
   const router = useRouter();
   const { totalItems, clearCart } = useCart();
 
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(
-    null
-  );
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   useEffect(() => {
-    const supabase = createClient();
-
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
-      setIsAuthenticated(!!session?.user);
-    });
-
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setIsAuthenticated(!!session?.user);
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      setIsAuthenticated(!!user);
     });
 
     return () => {
-      subscription.unsubscribe();
+      unsubscribe();
     };
   }, []);
 
   async function handleLogout() {
+    if (isLoggingOut) return;
+
     setIsLoggingOut(true);
 
-    const supabase = createClient();
+    try {
+      await signOut(auth);
 
-    const { error } = await supabase.auth.signOut();
+      const response = await fetch("/api/auth/firebase-session", {
+        method: "DELETE",
+        credentials: "same-origin",
+      });
 
-    if (error) {
-      console.error("Erro ao terminar sessão:", error.message);
+      if (!response.ok) {
+        throw new Error("Não foi possível terminar a sessão no servidor.");
+      }
+
+      clearCart();
+      router.replace("/");
+      router.refresh();
+    } catch (error) {
+      console.error("Erro ao terminar sessão:", error);
+    } finally {
       setIsLoggingOut(false);
-      return;
     }
-
-    clearCart();
-
-    router.replace("/");
-    router.refresh();
   }
 
   return (

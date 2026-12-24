@@ -1,15 +1,20 @@
+
 "use client";
 
 import { Suspense, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
+import {
+  GoogleAuthProvider,
+  signInWithEmailAndPassword,
+  signInWithPopup,
+} from "firebase/auth";
+import { auth } from "@/lib/firebase/client";
 import styles from "./page.module.css";
 
 function EntrarForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const supabase = createClient();
 
   const next = searchParams.get("next");
 
@@ -22,43 +27,78 @@ function EntrarForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [isCapsLockOn, setIsCapsLockOn] = useState(false);
 
+  async function createServerSession(idToken: string) {
+    const response = await fetch("/api/auth/firebase-session", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      credentials: "same-origin",
+      body: JSON.stringify({ idToken }),
+    });
+
+    if (!response.ok) {
+      throw new Error("Não foi possível criar a sessão no servidor.");
+    }
+  }
+
   async function handleGoogleLogin() {
     setErrorMessage("");
     setIsLoading(true);
 
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: {
-        redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(destination)}`,
-      },
-    });
+    try {
+      const provider = new GoogleAuthProvider();
 
-    if (error) {
-      setErrorMessage("Não foi possível iniciar a autenticação Google.");
+      const result = await signInWithPopup(auth, provider);
+
+      const idToken = await result.user.getIdToken();
+
+      await createServerSession(idToken);
+
+      router.replace(destination);
+      router.refresh();
+    } catch (error) {
+      console.error("Erro no login Google:", error);
+
+      setErrorMessage(
+        "Não foi possível iniciar a autenticação Google. Tenta novamente."
+      );
+
       setIsLoading(false);
     }
   }
 
-  async function handleLogin(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+ 
+async function handleLogin(event: React.FormEvent<HTMLFormElement>) {
+  event.preventDefault();
 
-    setIsLoading(true);
-    setErrorMessage("");
+  if (isLoading) return;
 
-    const { error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
+  setIsLoading(true);
+  setErrorMessage("");
 
-    if (error) {
-      setErrorMessage("E-mail ou palavra-passe incorrectos.");
-      setIsLoading(false);
-      return;
-    }
+  try {
+    const result = await signInWithEmailAndPassword(
+      auth,
+      email.trim(),
+      password
+    );
+
+    const idToken = await result.user.getIdToken();
+
+    await createServerSession(idToken);
 
     router.replace(destination);
     router.refresh();
+  } catch (error) {
+    console.error("Erro no login:", error);
+
+    setErrorMessage("E-mail ou palavra-passe incorrectos.");
+    setIsLoading(false);
+  } finally {
+    setIsLoading(false);
   }
+}
 
   return (
     <main className={styles.loginPage}>
