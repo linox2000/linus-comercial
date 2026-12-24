@@ -1,4 +1,3 @@
-
 "use client";
 
 import { Suspense, useState } from "react";
@@ -14,14 +13,14 @@ function EntrarForm() {
 
   const next = searchParams.get("next");
 
-  const destination =
-    next === "/finalizar-encomenda" ? next : "/catalogo";
+  const destination = next === "/finalizar-encomenda" ? next : "/catalogo";
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [isCapsLockOn, setIsCapsLockOn] = useState(false);
 
   async function handleGoogleLogin() {
     setErrorMessage("");
@@ -109,6 +108,13 @@ function EntrarForm() {
                 type={showPassword ? "text" : "password"}
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
+                onKeyDown={(event) =>
+                  setIsCapsLockOn(event.getModifierState("CapsLock"))
+                }
+                onKeyUp={(event) =>
+                  setIsCapsLockOn(event.getModifierState("CapsLock"))
+                }
+                onBlur={() => setIsCapsLockOn(false)}
                 placeholder="Introduz a tua palavra-passe"
                 autoComplete="current-password"
                 required
@@ -126,6 +132,12 @@ function EntrarForm() {
                 {showPassword ? "Ocultar" : "Mostrar"}
               </button>
             </div>
+
+            {isCapsLockOn && (
+              <p className={styles.capsLockWarning} role="status">
+                ⚠ Caps Lock está activado
+              </p>
+            )}
           </div>
 
           <Link
@@ -151,7 +163,12 @@ function EntrarForm() {
         </form>
 
         <p className={styles.registerText}>
-          Ainda não tens conta? <Link href={`/criar-conta${next === "/finalizar-encomenda" ? "?next=/finalizar-encomenda" : ""}`}>Criar conta</Link>
+          Ainda não tens conta?{" "}
+          <Link
+            href={`/criar-conta${next === "/finalizar-encomenda" ? "?next=/finalizar-encomenda" : ""}`}
+          >
+            Criar conta
+          </Link>
         </p>
       </div>
     </main>

@@ -1,4 +1,3 @@
-
 "use client";
 
 import { Suspense, useState } from "react";
@@ -14,8 +13,7 @@ function CriarContaForm() {
 
   const next = searchParams.get("next");
 
-  const destination =
-    next === "/finalizar-encomenda" ? next : "/catalogo";
+  const destination = next === "/finalizar-encomenda" ? next : "/catalogo";
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -26,6 +24,9 @@ function CriarContaForm() {
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [capsLockField, setCapsLockField] = useState<
+    "password" | "confirmPassword" | null
+  >(null);
 
   async function handleRegister(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -152,7 +153,17 @@ function CriarContaForm() {
                 placeholder="Mínimo de 8 caracteres"
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
-                minLength={8}
+                onKeyDown={(event) =>
+                  setCapsLockField(
+                    event.getModifierState("CapsLock") ? "password" : null,
+                  )
+                }
+                onKeyUp={(event) =>
+                  setCapsLockField(
+                    event.getModifierState("CapsLock") ? "password" : null,
+                  )
+                }
+                onBlur={() => setCapsLockField(null)}
                 required
               />
 
@@ -168,6 +179,12 @@ function CriarContaForm() {
                 {showPassword ? "Ocultar" : "Mostrar"}
               </button>
             </div>
+
+            {capsLockField === "password" && (
+              <p className={styles.capsLockWarning} role="status">
+                ⚠ Caps Lock está activado
+              </p>
+            )}
           </div>
 
           <div className={styles.field}>
@@ -180,7 +197,21 @@ function CriarContaForm() {
                 placeholder="Repete a palavra-passe"
                 value={confirmPassword}
                 onChange={(event) => setConfirmPassword(event.target.value)}
-                minLength={8}
+                onKeyDown={(event) =>
+                  setCapsLockField(
+                    event.getModifierState("CapsLock")
+                      ? "confirmPassword"
+                      : null,
+                  )
+                }
+                onKeyUp={(event) =>
+                  setCapsLockField(
+                    event.getModifierState("CapsLock")
+                      ? "confirmPassword"
+                      : null,
+                  )
+                }
+                onBlur={() => setCapsLockField(null)}
                 required
               />
 
@@ -196,6 +227,13 @@ function CriarContaForm() {
                 {showConfirmPassword ? "Ocultar" : "Mostrar"}
               </button>
             </div>
+
+            {capsLockField === "password" && (
+              <p className={styles.capsLockWarning} role="status">
+                ⚠ Caps Lock está activado
+              </p>
+            )}
+            
           </div>
 
           {errorMessage && (
