@@ -87,37 +87,57 @@
   gap: 22px;
 }
 
+
 .businessCard {
+  position: relative;
+  isolation: isolate;
+  min-height: 250px;
   padding: 35px 28px;
+  overflow: hidden;
   border: 1px solid #303040;
-  border-radius: 12px;
-  background: #13131b;
-  transition: border-color 0.25s ease, transform 0.25s ease;
+  border-radius: 14px;
+  background-color: #13131b;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  transition:
+    border-color 0.3s ease,
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
 }
 
 .businessCard:hover {
   border-color: #8d54ff;
   transform: translateY(-5px);
+  box-shadow: 0 12px 35px rgba(127, 34, 254, 0.2);
 }
+
+
 
 .businessCard > span {
   color: #a685ff;
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
 }
 
 .businessCard h3 {
   margin-top: 25px;
-  font-size: 19px;
+  color: #ffffff;
+  font-size: 21px;
   font-weight: 700;
+  letter-spacing: -0.4px;
+  line-height: 1.3;
 }
 
 .businessCard p {
   margin-top: 15px;
-  color: #8b8b9a;
-  font-size: 13px;
-  line-height: 1.9;
+  color: #c0c0ce;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.75;
 }
+
 
 /* PAGAMENTO FASEADO */
 

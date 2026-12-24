@@ -34,7 +34,25 @@ export default function EmpresasPage() {
         <h2>Equipamentos preparados para o seu negócio</h2>
 
         <div className={styles.businessGrid}>
-          <article className={styles.businessCard}>
+          <article
+            className={styles.businessCard}
+            style={{
+              backgroundImage: `
+        linear-gradient(
+          90deg,
+          rgba(11, 11, 17, 0.96) 0%,
+          rgba(11, 11, 17, 0.78) 55%,
+          rgba(11, 11, 17, 0.25) 100%
+        ),
+        linear-gradient(
+          0deg,
+          rgba(11, 11, 17, 0.45),
+          transparent
+        ),
+        url("/images/categoria-computadores.webp")
+      `,
+            }}
+          >
             <span>01</span>
             <h3>Computadores profissionais</h3>
             <p>
@@ -43,7 +61,25 @@ export default function EmpresasPage() {
             </p>
           </article>
 
-          <article className={styles.businessCard}>
+          <article
+            className={styles.businessCard}
+            style={{
+              backgroundImage: `
+        linear-gradient(
+          90deg,
+          rgba(11, 11, 17, 0.96) 0%,
+          rgba(11, 11, 17, 0.78) 55%,
+          rgba(11, 11, 17, 0.25) 100%
+        ),
+        linear-gradient(
+          0deg,
+          rgba(11, 11, 17, 0.45),
+          transparent
+        ),
+        url("/images/categoria-smartphones.webp")
+      `,
+            }}
+          >
             <span>02</span>
             <h3>Smartphones profissionais</h3>
             <p>
@@ -51,7 +87,25 @@ export default function EmpresasPage() {
             </p>
           </article>
 
-          <article className={styles.businessCard}>
+          <article
+            className={styles.businessCard}
+            style={{
+              backgroundImage: `
+        linear-gradient(
+          90deg,
+          rgba(11, 11, 17, 0.96) 0%,
+          rgba(11, 11, 17, 0.78) 55%,
+          rgba(11, 11, 17, 0.25) 100%
+        ),
+        linear-gradient(
+          0deg,
+          rgba(11, 11, 17, 0.45),
+          transparent
+        ),
+        url("/images/categoria-suporte-tecnico.webp")
+      `,
+            }}
+          >
             <span>03</span>
             <h3>Suporte técnico</h3>
             <p>
