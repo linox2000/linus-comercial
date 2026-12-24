@@ -90,23 +90,49 @@
 }
 
 /* Google */
+/* Botões de autenticação social */
+
+.socialButtons {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  width: 100%;
+}
 
 .socialButton {
   width: 100%;
-  padding: 14px;
-  border: 1px solid #303040;
-  border-radius: 8px;
-  background: #22222f;
+  min-height: 49px;
+  padding: 12px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
   color: #f5f5f7;
+  background: #292936;
+  border: 1px solid #303040;
+  border-radius: 7px;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
-  transition: background 0.2s ease, border-color 0.2s ease;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease;
 }
 
 .socialButton:hover {
-  background: #303040;
-  border-color: #8d54ff;
+  background: #353544;
+  border-color: #48485a;
+}
+
+.socialButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.socialIcon {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
 }
 
 .socialButton:disabled,

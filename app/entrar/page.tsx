@@ -1,14 +1,16 @@
-
 "use client";
 
 import { Suspense, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+
 import {
+  FacebookAuthProvider,
   GoogleAuthProvider,
   signInWithEmailAndPassword,
   signInWithPopup,
 } from "firebase/auth";
+
 import { auth } from "@/lib/firebase/client";
 import styles from "./page.module.css";
 
@@ -61,44 +63,74 @@ function EntrarForm() {
       console.error("Erro no login Google:", error);
 
       setErrorMessage(
-        "Não foi possível iniciar a autenticação Google. Tenta novamente."
+        "Não foi possível iniciar a autenticação Google. Tenta novamente.",
       );
 
       setIsLoading(false);
     }
   }
 
- 
-async function handleLogin(event: React.FormEvent<HTMLFormElement>) {
-  event.preventDefault();
+  async function handleFacebookLogin() {
+    setErrorMessage("");
+    setIsLoading(true);
 
-  if (isLoading) return;
+    try {
+      const provider = new FacebookAuthProvider();
+      provider.addScope("email");
 
-  setIsLoading(true);
-  setErrorMessage("");
+      const result = await signInWithPopup(auth, provider);
 
-  try {
-    const result = await signInWithEmailAndPassword(
-      auth,
-      email.trim(),
-      password
-    );
+      const idToken = await result.user.getIdToken();
 
-    const idToken = await result.user.getIdToken();
+      await createServerSession(idToken);
 
-    await createServerSession(idToken);
+      router.replace(destination);
+      router.refresh();
+    } catch (error) {
+      console.error("Erro no login Facebook:", error);
+      if (error instanceof Error) {
+        console.log("Código do erro:", (error as { code?: string }).code);
+        console.log("Mensagem:", error.message);
+      }
 
-    router.replace(destination);
-    router.refresh();
-  } catch (error) {
-    console.error("Erro no login:", error);
+      setErrorMessage(
+        "Não foi possível iniciar a autenticação Facebook. Tenta novamente.",
+      );
 
-    setErrorMessage("E-mail ou palavra-passe incorrectos.");
-    setIsLoading(false);
-  } finally {
-    setIsLoading(false);
+      setIsLoading(false);
+    }
   }
-}
+
+  async function handleLogin(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    if (isLoading) return;
+
+    setIsLoading(true);
+    setErrorMessage("");
+
+    try {
+      const result = await signInWithEmailAndPassword(
+        auth,
+        email.trim(),
+        password,
+      );
+
+      const idToken = await result.user.getIdToken();
+
+      await createServerSession(idToken);
+
+      router.replace(destination);
+      router.refresh();
+    } catch (error) {
+      console.error("Erro no login:", error);
+
+      setErrorMessage("E-mail ou palavra-passe incorrectos.");
+      setIsLoading(false);
+    } finally {
+      setIsLoading(false);
+    }
+  }
 
   return (
     <main className={styles.loginPage}>
@@ -113,14 +145,57 @@ async function handleLogin(event: React.FormEvent<HTMLFormElement>) {
         </div>
 
         <form onSubmit={handleLogin} className={styles.form}>
-          <button
-            type="button"
-            className={styles.socialButton}
-            onClick={handleGoogleLogin}
-            disabled={isLoading}
-          >
-            Continuar com Google
-          </button>
+          <div className={styles.socialButtons}>
+            <button
+              type="button"
+              className={styles.socialButton}
+              onClick={handleFacebookLogin}
+              disabled={isLoading}
+            >
+              <svg
+                className={styles.socialIcon}
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path
+                  fill="#1877F2"
+                  d="M24 12a12 12 0 1 0-13.875 11.85v-8.38H7.08V12h3.045V9.35c0-3.005 1.792-4.665 4.532-4.665 1.312 0 2.686.234 2.686.234v2.953h-1.513c-1.49 0-1.955.925-1.955 1.874V12h3.328l-.532 3.47h-2.796v8.38A12.002 12.002 0 0 0 24 12"
+                />
+              </svg>
+              <span>Facebook</span>
+            </button>
+
+            <button
+              type="button"
+              className={styles.socialButton}
+              onClick={handleGoogleLogin}
+              disabled={isLoading}
+            >
+              <svg
+                className={styles.socialIcon}
+                viewBox="0 0 48 48"
+                aria-hidden="true"
+              >
+                <path
+                  fill="#EA4335"
+                  d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"
+                />
+                <path
+                  fill="#4285F4"
+                  d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.72 7.18l7.62 5.91c4.45-4.11 7.14-10.17 7.14-17.56z"
+                />
+                <path
+                  fill="#FBBC05"
+                  d="M10.53 28.59a14.4 14.4 0 0 1 0-9.18l-7.98-6.19a24 24 0 0 0 0 21.56l7.98-6.19z"
+                />
+                <path
+                  fill="#34A853"
+                  d="M24 48c6.48 0 11.93-2.13 15.9-5.89l-7.62-5.91c-2.12 1.42-4.84 2.26-8.28 2.26-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"
+                />
+              </svg>
+              <span>Google</span>
+            </button>
+          </div>
 
           <div className={styles.separator}>
             <span>ou entra com o teu e-mail</span>
