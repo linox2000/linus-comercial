@@ -1,31 +1,82 @@
-
 "use client";
 
 import { useState } from "react";
 import styles from "./page.module.css";
+
+const services = [
+  "Criação de Websites",
+  "E-mail Profissional",
+  "Alojamento e Manutenção",
+  "Backup e Protecção",
+  "Automação Empresarial",
+];
 
 export default function BusinessQuoteForm() {
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
 
+  const [requestType, setRequestType] = useState("");
+  const [equipmentType, setEquipmentType] = useState("");
+  const [selectedServices, setSelectedServices] = useState<string[]>([]);
+  const [servicesConfirmed, setServicesConfirmed] = useState(false);
+
+  function handleServiceChange(service: string) {
+    setSelectedServices((current) =>
+      current.includes(service)
+        ? current.filter((item) => item !== service)
+        : [...current, service],
+    );
+
+    setServicesConfirmed(false);
+  }
+
+  function handleRequestTypeChange(type: string) {
+    setRequestType(type);
+    setEquipmentType("");
+    setSelectedServices([]);
+    setServicesConfirmed(false);
+  }
+
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     setErrorMessage("");
     setSuccessMessage("");
+
+    if (requestType === "servicos" && !servicesConfirmed) {
+      setErrorMessage("Clique em Concluído para confirmar os serviços.");
+      return;
+    }
+
+    if (requestType === "equipamentos" && !equipmentType) {
+      setErrorMessage("Seleccione o equipamento pretendido.");
+      return;
+    }
+
+    if (requestType === "servicos" && selectedServices.length === 0) {
+      setErrorMessage("Seleccione pelo menos um serviço.");
+      return;
+    }
+
     setIsLoading(true);
 
     const form = event.currentTarget;
     const formData = new FormData(form);
+
+    const selectedType =
+      requestType === "equipamentos"
+        ? equipmentType
+        : `Serviços: ${selectedServices.join("; ")}`;
 
     const payload = {
       companyName: formData.get("companyName"),
       contactName: formData.get("contactName"),
       email: formData.get("email"),
       phone: formData.get("phone"),
-      equipmentType: formData.get("equipmentType"),
-      quantity: Number(formData.get("quantity")),
+      equipmentType: selectedType,
+      quantity:
+        requestType === "equipamentos" ? Number(formData.get("quantity")) : 1,
       budget: formData.get("budget"),
       description: formData.get("description"),
     };
@@ -42,9 +93,7 @@ export default function BusinessQuoteForm() {
       const result = await response.json();
 
       if (!response.ok) {
-        throw new Error(
-          result.error || "Não foi possível enviar o pedido.",
-        );
+        throw new Error(result.error || "Não foi possível enviar o pedido.");
       }
 
       setSuccessMessage(
@@ -52,6 +101,10 @@ export default function BusinessQuoteForm() {
       );
 
       form.reset();
+      setRequestType("");
+      setEquipmentType("");
+      setSelectedServices([]);
+      setServicesConfirmed(false);
     } catch (error) {
       setErrorMessage(
         error instanceof Error
@@ -113,61 +166,137 @@ export default function BusinessQuoteForm() {
         </div>
 
         <div className={styles.quoteField}>
-          <label htmlFor="equipmentType">Equipamento pretendido *</label>
-          <select
-            id="equipmentType"
-            name="equipmentType"
-            defaultValue=""
-            required
-          >
-            <option value="" disabled>
-              Seleccione uma opção
-            </option>
-            <option value="Computadores profissionais">
-              Computadores profissionais
-            </option>
-            <option value="Smartphones profissionais">
-              Smartphones profissionais
-            </option>
-            <option value="Computadores e smartphones">
-              Computadores e smartphones
-            </option>
-            <option value="Outro equipamento">
-              Outro equipamento
-            </option>
-          </select>
+          <label>Tipo de pedido *</label>
+
+          <div className={styles.quoteOptions}>
+            <label>
+              <input
+                type="radio"
+                name="requestType"
+                value="equipamentos"
+                checked={requestType === "equipamentos"}
+                onChange={() => handleRequestTypeChange("equipamentos")}
+              />
+              Equipamentos
+            </label>
+
+            <label>
+              <input
+                type="radio"
+                name="requestType"
+                value="servicos"
+                checked={requestType === "servicos"}
+                onChange={() => handleRequestTypeChange("servicos")}
+              />
+              Serviços
+            </label>
+          </div>
         </div>
 
-        <div className={styles.quoteField}>
-          <label htmlFor="quantity">Quantidade pretendida *</label>
-          <input
-            id="quantity"
-            name="quantity"
-            type="number"
-            min={1}
-            max={100}
-            defaultValue={1}
-            required
-          />
-        </div>
+        {requestType === "equipamentos" && (
+          <>
+            <div className={styles.quoteField}>
+              <label htmlFor="equipmentType">Equipamento pretendido *</label>
+
+              <select
+                id="equipmentType"
+                value={equipmentType}
+                onChange={(event) => setEquipmentType(event.target.value)}
+                required
+              >
+                <option value="">Seleccione uma opção</option>
+                <option value="Computadores profissionais">
+                  Computadores profissionais
+                </option>
+                <option value="Smartphones profissionais">
+                  Smartphones profissionais
+                </option>
+                <option value="Computadores e smartphones">
+                  Computadores e smartphones
+                </option>
+              </select>
+            </div>
+
+            <div className={styles.quoteField}>
+              <label htmlFor="quantity">Quantidade pretendida *</label>
+              <input
+                id="quantity"
+                name="quantity"
+                type="number"
+                min={1}
+                max={100}
+                defaultValue={1}
+                required
+              />
+            </div>
+          </>
+        )}
+
+        {requestType === "servicos" && (
+          <div className={styles.quoteField}>
+            <label>Serviços pretendidos *</label>
+
+            <div className={styles.quoteOptions}>
+              {services.map((service) => (
+                <label key={service}>
+                  <input
+                    type="checkbox"
+                    checked={selectedServices.includes(service)}
+                    onChange={() => handleServiceChange(service)}
+                  />
+                  {service}
+                </label>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              className={styles.quoteSubmitButton}
+              onClick={() => {
+                if (selectedServices.length === 0) {
+                  setErrorMessage("Seleccione pelo menos um serviço.");
+                  return;
+                }
+
+                setErrorMessage("");
+                setServicesConfirmed(true);
+              }}
+            >
+              Concluído
+            </button>
+
+            {servicesConfirmed && (
+              <p className={styles.quoteSuccess} role="status">
+                {selectedServices.length} serviço(s) seleccionado(s). Selecção
+                confirmada.
+              </p>
+            )}
+          </div>
+        )}
 
         <div className={styles.quoteField}>
           <label htmlFor="budget">Orçamento disponível</label>
+
           <select id="budget" name="budget" defaultValue="">
             <option value="">Seleccione uma opção</option>
+
+            {requestType === "servicos" && (
+              <option value="Até 250.000 Kz">Até 250.000 Kz</option>
+            )}
+
             <option value="Até 500.000 Kz">Até 500.000 Kz</option>
+
             <option value="500.000 a 1.000.000 Kz">
               500.000 a 1.000.000 Kz
             </option>
+
             <option value="1.000.000 a 2.500.000 Kz">
               1.000.000 a 2.500.000 Kz
             </option>
-            <option value="Acima de 2.500.000 Kz">
-              Acima de 2.500.000 Kz
-            </option>
-            <option value="Ainda não definido">
-              Ainda não definido
-            </option>
+
+            <option value="Acima de 2.500.000 Kz">Acima de 2.500.000 Kz</option>
+
+            <option value="Ainda não definido">Ainda não definido</option>
           </select>
         </div>
       </div>
@@ -176,6 +305,7 @@ export default function BusinessQuoteForm() {
         <label htmlFor="description">
           Descreva as necessidades da sua empresa *
         </label>
+
         <textarea
           id="description"
           name="description"

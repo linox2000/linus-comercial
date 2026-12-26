@@ -410,3 +410,377 @@
   }
 }
 
+
+
+/* =================================
+   SERVIÇOS DIGITAIS
+================================= */
+
+.digitalSection {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 80px 5% 100px;
+  border-top: 1px solid #303040;
+}
+
+.digitalHeader {
+  max-width: 750px;
+  margin-bottom: 40px;
+}
+
+.digitalHeader h2 {
+  margin-bottom: 20px;
+  color: #ffffff;
+  font-size: clamp(28px, 4vw, 42px);
+  line-height: 1.25;
+  font-weight: 700;
+}
+
+.digitalHeader p {
+  max-width: 750px;
+  color: #a1a1aa;
+  font-size: 15px;
+  line-height: 1.9;
+}
+
+.digitalGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.digitalCard {
+  position: relative;
+  isolation: isolate;
+  min-height: 250px;
+  padding: 35px 28px;
+  overflow: hidden;
+  border: 1px solid #303040;
+  border-radius: 14px;
+  background: #13131b;
+  transition:
+    border-color 0.3s ease,
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.digitalCard::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: -80px;
+  right: -80px;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  background: rgba(141, 84, 255, 0.07);
+  filter: blur(45px);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.digitalCard:hover {
+  border-color: #8d54ff;
+  transform: translateY(-5px);
+  box-shadow: 0 12px 35px rgba(127, 34, 254, 0.2);
+}
+
+.digitalCard:hover::before {
+  opacity: 1;
+}
+
+.digitalCard h3 {
+  margin-top: 10px;
+  color: #ffffff;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+  line-height: 1.3;
+}
+
+.digitalCard p {
+  margin-top: 15px;
+  color: #c0c0ce;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.75;
+}
+
+.digitalPrice {
+  display: inline-block;
+  margin-top: 20px;
+  color: #a685ff;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.digitalFooter {
+  max-width: 1200px;
+  margin: 45px auto 0;
+  padding: 35px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  border: 1px solid #303040;
+  border-radius: 14px;
+  background: #13131b;
+}
+
+.digitalFooter p {
+  color: #a1a1aa;
+  font-size: 14px;
+  line-height: 1.9;
+}
+
+.digitalFooter strong {
+  color: #ffffff;
+}
+
+.digitalFooter .businessButton {
+  flex-shrink: 0;
+  margin-top: 0;
+}
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 768px) {
+  .digitalSection {
+    padding: 65px 22px 75px;
+  }
+
+  .digitalGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .digitalCard {
+    min-height: 220px;
+    padding: 30px 25px;
+  }
+
+  .digitalFooter {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 28px 22px;
+  }
+
+  .digitalFooter .businessButton {
+    width: 100%;
+    justify-content: center;
+    text-align: center;
+  }
+}
+
+@media (min-width: 769px) and (max-width: 1000px) {
+  .digitalGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+
+/* =================================
+   IMAGENS DOS SERVIÇOS DIGITAIS
+================================= */
+
+.digitalCard {
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+/* 1. Criação de Websites */
+.digitalCard:nth-child(1) {
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(8, 8, 18, 0.82) 0%,
+      rgba(8, 8, 18, 0.94) 100%
+    ),
+    url("/images/linus-website.jpeg");
+}
+
+/* 2. E-mail Profissional */
+.digitalCard:nth-child(2) {
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(8, 8, 18, 0.48) 0%,
+      rgba(8, 8, 18, 0.88) 100%
+    ),
+    url("/images/linus-email.jpeg");
+}
+
+/* 3. Alojamento e Manutenção */
+.digitalCard:nth-child(3) {
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(8, 8, 18, 0.48) 0%,
+      rgba(8, 8, 18, 0.88) 100%
+    ),
+    url("/images/linus-hosting.jpeg");
+}
+
+/* 4. Backup e Protecção */
+.digitalCard:nth-child(4) {
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(8, 8, 18, 0.48) 0%,
+      rgba(8, 8, 18, 0.88) 100%
+    ),
+    url("/images/linus-backup.jpeg");
+}
+
+/* 5. Automação Empresarial */
+.digitalCard:nth-child(5) {
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(8, 8, 18, 0.48) 0%,
+      rgba(8, 8, 18, 0.88) 100%
+    ),
+    url("/images/linus-automation.jpeg");
+}
+
+
+/* =================================
+   LEGIBILIDADE DOS CARTÕES DIGITAIS
+================================= */
+
+.digitalCard {
+  background-color: #080812;
+  background-size: cover;
+  background-position: center;
+  border: 1px solid rgba(166, 133, 255, 0.3);
+}
+
+.digitalCard h3 {
+  position: relative;
+  color: #ffffff;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.35;
+  letter-spacing: -0.5px;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+}
+
+.digitalCard p {
+  position: relative;
+  color: #f0eff7;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.8;
+  text-shadow: 0 2px 7px rgba(0, 0, 0, 0.95);
+}
+
+
+.digitalPrice {
+  display: inline-block;
+  margin-top: 24px;
+  padding: 12px 20px;
+  border: 2px solid #a685ff;
+  border-radius: 10px;
+  background: linear-gradient(
+    135deg,
+    #8d54ff 0%,
+    #6328d8 100%
+  );
+  color: #ffffff;
+  font-size: 24px;
+  font-weight: 900;
+  letter-spacing: -0.5px;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  box-shadow:
+    0 0 12px rgba(141, 84, 255, 0.65),
+    0 0 28px rgba(141, 84, 255, 0.3);
+}
+
+
+.digitalCard:hover {
+  border-color: #a685ff;
+  box-shadow: 0 12px 35px rgba(127, 34, 254, 0.25);
+}
+
+
+/* ÍCONES DOS SERVIÇOS DIGITAIS */
+
+.digitalIcon {
+  display: block;
+  width: 38px;
+  height: 38px;
+  margin-bottom: 18px;
+  fill: none;
+  stroke: #8d54ff;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 6px rgba(141, 84, 255, 0.45));
+  transition:
+    stroke 0.3s ease,
+    filter 0.3s ease,
+    transform 0.3s ease;
+}
+
+.digitalCard:hover .digitalIcon {
+  stroke: #b99aff;
+  filter: drop-shadow(0 0 10px rgba(141, 84, 255, 0.75));
+  transform: translateY(-3px);
+}
+
+
+/* Opções de selecção: Equipamentos e Serviços */
+
+.quoteOptions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 12px;
+  width: 100%;
+}
+
+.quoteOptions label {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  width: 100%;
+  max-width: 380px;
+  padding: 12px 14px;
+  margin: 0;
+  border: 1px solid rgba(166, 133, 255, 0.3);
+  border-radius: 8px;
+  background: rgba(141, 84, 255, 0.07);
+  color: #f5f5f7;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.quoteOptions label:hover {
+  background: rgba(141, 84, 255, 0.16);
+  border-color: #8d54ff;
+}
+
+.quoteOptions input[type="radio"],
+.quoteOptions input[type="checkbox"] {
+  appearance: auto;
+  -webkit-appearance: auto;
+  width: 19px;
+  height: 19px;
+  min-width: 19px;
+  margin: 0;
+  padding: 0;
+  flex: 0 0 19px;
+  accent-color: #8d54ff;
+  cursor: pointer;
+}
+
+.paymentSection h2,
+.quoteHeader h2 {
+  margin-bottom: 20px;
+  color: #ffffff;
+  font-size: clamp(28px, 4vw, 42px);
+  line-height: 1.25;
+  font-weight: 700;
+}
