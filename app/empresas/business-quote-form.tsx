@@ -21,6 +21,8 @@ export default function BusinessQuoteForm() {
   const [selectedServices, setSelectedServices] = useState<string[]>([]);
   const [servicesConfirmed, setServicesConfirmed] = useState(false);
 
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+
   function handleServiceChange(service: string) {
     setSelectedServices((current) =>
       current.includes(service)
@@ -43,6 +45,8 @@ export default function BusinessQuoteForm() {
 
     setErrorMessage("");
     setSuccessMessage("");
+
+    setFieldErrors({});
 
     if (requestType === "servicos" && !servicesConfirmed) {
       setErrorMessage("Clique em Concluído para confirmar os serviços.");
@@ -93,6 +97,25 @@ export default function BusinessQuoteForm() {
       const result = await response.json();
 
       if (!response.ok) {
+        const errors = result.details?.fieldErrors;
+
+        if (errors) {
+          const formattedErrors: Record<string, string> = {};
+
+          Object.entries(errors).forEach(([field, messages]) => {
+            if (Array.isArray(messages) && messages.length > 0) {
+              formattedErrors[field] = messages[0] as string;
+            }
+          });
+
+          setFieldErrors(formattedErrors);
+
+          if (Object.keys(formattedErrors).length > 0) {
+           setErrorMessage("");
+            return;
+          }
+        }
+
         throw new Error(result.error || "Não foi possível enviar o pedido.");
       }
 
@@ -145,12 +168,18 @@ export default function BusinessQuoteForm() {
 
         <div className={styles.quoteField}>
           <label htmlFor="email">E-mail</label>
+
           <input
             id="email"
             name="email"
-            type="email"
+            type="text"
+            inputMode="email"
+            autoComplete="email"
             placeholder="empresa@email.com"
           />
+          {fieldErrors.email && (
+            <p className={styles.quoteError}>{fieldErrors.email}</p>
+          )}
         </div>
 
         <div className={styles.quoteField}>
@@ -163,6 +192,9 @@ export default function BusinessQuoteForm() {
             minLength={9}
             required
           />
+          {fieldErrors.phone && (
+            <p className={styles.quoteError}>{fieldErrors.phone}</p>
+          )}
         </div>
 
         <div className={styles.quoteField}>
@@ -303,13 +335,19 @@ export default function BusinessQuoteForm() {
 
       <div className={styles.quoteField}>
         <label htmlFor="description">
-          Descreva as necessidades da sua empresa *
+          {requestType === "servicos"
+            ? "Descreva os serviços digitais de que a sua empresa precisa *"
+            : "Descreva as necessidades de equipamento da sua empresa *"}
         </label>
 
         <textarea
           id="description"
           name="description"
-          placeholder="Indique os equipamentos, características ou necessidades específicas da sua equipa..."
+          placeholder={
+            requestType === "servicos"
+              ? "Indique os serviços digitais pretendidos, os objectivos da sua empresa e as funcionalidades ou necessidades específicas..."
+              : "Indique os equipamentos, características ou necessidades específicas da sua equipa..."
+          }
           minLength={10}
           maxLength={2000}
           required

@@ -1,32 +1,21 @@
-
 import { z } from "zod";
 
 export const businessQuoteSchema = z.object({
-  companyName: z
-    .string()
-    .trim()
-    .min(2, "Nome da empresa obrigatório"),
+  companyName: z.string().trim().min(2, "Nome da empresa obrigatório"),
 
-  contactName: z
-    .string()
-    .trim()
-    .min(2, "Nome do responsável inválido"),
+  contactName: z.string().trim().min(2, "Nome do responsável inválido"),
 
   email: z
     .string()
     .trim()
-    .email("E-mail inválido")
-    .or(z.literal("")),
+    .refine(
+      (value) => value === "" || /^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/.test(value),
+      "Introduza um e-mail válido. Exemplo: empresa@gmail.com",
+    ),
 
-  phone: z
-    .string()
-    .trim()
-    .min(9, "Telefone inválido"),
+  phone: z.string().trim().min(9, "Telefone inválido"),
 
-  equipmentType: z
-    .string()
-    .trim()
-    .min(2, "Indique o tipo de equipamento"),
+  equipmentType: z.string().trim().min(2, "Indique o tipo de equipamento"),
 
   quantity: z
     .number()
@@ -34,10 +23,7 @@ export const businessQuoteSchema = z.object({
     .min(1, "A quantidade mínima é 1")
     .max(100, "A quantidade máxima é 100"),
 
-  budget: z
-    .string()
-    .trim()
-    .optional(),
+  budget: z.string().trim().optional(),
 
   description: z
     .string()
@@ -46,6 +32,4 @@ export const businessQuoteSchema = z.object({
     .max(2000, "A descrição não pode ultrapassar 2000 caracteres"),
 });
 
-export type BusinessQuoteInput = z.infer<
-  typeof businessQuoteSchema
->;
+export type BusinessQuoteInput = z.infer<typeof businessQuoteSchema>;

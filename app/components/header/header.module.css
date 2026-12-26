@@ -273,3 +273,8 @@
   background: #8d54ff;
   box-shadow: 0 0 12px rgba(141, 84, 255, 0.45);
 }
+
+.mainNav .businessNavLink::after {
+  bottom: -8px;
+  left: 12px;
+}
